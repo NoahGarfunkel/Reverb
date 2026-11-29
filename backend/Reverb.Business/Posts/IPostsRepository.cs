@@ -1,0 +1,13 @@
+namespace Reverb.Business.Posts;
+
+public interface IPostsRepository
+{
+    Task<CreatePostResult> CreatePostAsync(
+        Guid userGuid,
+        string body,
+        CancellationToken cancellationToken);
+
+    Task<Post?> GetPostAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Post>> GetPostsAsync(string? username, CancellationToken cancellationToken);
+}

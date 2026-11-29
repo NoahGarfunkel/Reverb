@@ -2,9 +2,6 @@
 
   <PropertyGroup>
     <UserSecretsId>a25b2635-7400-45aa-a3ee-8815e2942193</UserSecretsId>
-    <TargetFramework>net11.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,6 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Reverb.Business\Reverb.Business.csproj" />
     <ProjectReference Include="..\Reverb.Data\Reverb.Data.csproj" />
   </ItemGroup>
 

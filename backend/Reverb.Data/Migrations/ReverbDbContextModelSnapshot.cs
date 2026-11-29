@@ -16,16 +16,32 @@ partial class ReverbDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261124223536_InitialCreate";
+    public override string LastMigrationId => "20261129223728_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
+            .HasAnnotation("Npgsql:CollationDefinition:username_case_insensitive", "und-u-ks-level2,und-u-ks-level2,icu,False")
             .HasAnnotation("ProductVersion", "11.0.0")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("PostLike", b =>
+            {
+                b.Property<int>("PostId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("PostId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("PostLikes");
+            });
 
         modelBuilder.Entity("Reverb.Data.Models.PostEntity", b =>
             {
@@ -35,23 +51,82 @@ partial class ReverbDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<int>("AuthorId")
+                    .HasColumnType("integer");
+
                 b.Property<string>("Body")
                     .IsRequired()
                     .HasColumnType("text");
 
-                b.Property<int>("Likes")
-                    .HasColumnType("integer");
+                b.Property<DateTime>("CreatedAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("timestamp with time zone")
+                    .HasDefaultValueSql("now()");
 
-                b.Property<DateTime>("Time")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("Username")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<Guid>("PostGuid")
+                    .HasColumnType("uuid");
 
                 b.HasKey("Id");
 
+                b.HasIndex("AuthorId");
+
+                b.HasIndex("PostGuid")
+                    .IsUnique();
+
                 b.ToTable("Posts");
+            });
+
+        modelBuilder.Entity("Reverb.Data.Models.UserEntity", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<Guid>("UserGuid")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Username")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .UseCollation("username_case_insensitive");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserGuid")
+                    .IsUnique();
+
+                b.HasIndex("Username")
+                    .IsUnique();
+
+                b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("PostLike", b =>
+            {
+                b.HasOne("Reverb.Data.Models.PostEntity", null)
+                    .WithMany()
+                    .HasForeignKey("PostId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Reverb.Data.Models.UserEntity", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Reverb.Data.Models.PostEntity", b =>
+            {
+                b.HasOne("Reverb.Data.Models.UserEntity", "Author")
+                    .WithMany()
+                    .HasForeignKey("AuthorId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Author");
             });
 #pragma warning restore 612, 618
     }

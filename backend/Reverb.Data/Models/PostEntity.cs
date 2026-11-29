@@ -3,8 +3,10 @@
 public class PostEntity
 {
     public int Id { get; set; }
-    public required string Username { get; set; }
-    public DateTime Time { get; set; }
+    public Guid PostGuid { get; set; } = Guid.CreateVersion7();
+    public int AuthorId { get; set; }
+    public UserEntity Author { get; set; } = null!;
+    public DateTime CreatedAt { get; set; }
     public required string Body { get; set; }
-    public int Likes { get; set; }
+    public ICollection<UserEntity> LikedByUsers { get; set; } = new List<UserEntity>();
 }
