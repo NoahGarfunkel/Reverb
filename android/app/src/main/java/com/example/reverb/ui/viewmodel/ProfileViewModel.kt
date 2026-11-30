@@ -19,7 +19,7 @@ data class ProfileUiState(
     val isLoading: Boolean = false
 )
 
-private const val CURRENT_USERNAME = "@acegickmo"
+private const val CURRENT_USERNAME = "acegickmo"
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(

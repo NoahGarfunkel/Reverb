@@ -5,8 +5,10 @@ import kotlin.time.Instant
 
 @Serializable
 data class Post(
+    val id: String,
+    val authorId: String,
     val username: String,
-    val time: Instant,
+    val createdAt: Instant,
     val body: String,
     val likes: Int
 )

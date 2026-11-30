@@ -56,7 +56,7 @@ fun FeedScreen() {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(uiState.posts) { post ->
-                    PostCard(post.username, post.time, post.body, post.likes)
+                    PostCard(post.username, post.createdAt, post.body, post.likes)
                 }
             }
         }

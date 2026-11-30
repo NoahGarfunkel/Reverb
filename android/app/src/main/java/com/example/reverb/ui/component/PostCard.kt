@@ -30,7 +30,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 @Composable
-fun PostCard(username: String, time: Instant, body: String, likes: Int) {
+fun PostCard(username: String, createdAt: Instant, body: String, likes: Int) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -43,7 +43,7 @@ fun PostCard(username: String, time: Instant, body: String, likes: Int) {
                 Column {
                     Text(text = username, style = MaterialTheme.typography.titleMedium)
 
-                    RelativeTime(time)
+                    RelativeTime(createdAt)
                 }
             }
 
