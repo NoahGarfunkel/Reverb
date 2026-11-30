@@ -3,7 +3,7 @@ namespace Reverb.Business.Posts;
 public interface IPostsRepository
 {
     Task<CreatePostResult> CreatePostAsync(
-        Guid userGuid,
+        Guid authorId,
         string body,
         CancellationToken cancellationToken);
 

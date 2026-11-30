@@ -11,5 +11,5 @@ public closed class CreatePostResult
         public Post Post { get; } = post;
     }
 
-    public sealed class UnknownUserGuid : CreatePostResult;
+    public sealed class UnknownAuthorId : CreatePostResult;
 }

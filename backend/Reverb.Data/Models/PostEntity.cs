@@ -8,5 +8,5 @@ public class PostEntity
     public UserEntity Author { get; set; } = null!;
     public DateTime CreatedAt { get; set; }
     public required string Body { get; set; }
-    public ICollection<UserEntity> LikedByUsers { get; set; } = new List<UserEntity>();
+    public ICollection<UserEntity> LikedByUsers { get; set; } = [];
 }

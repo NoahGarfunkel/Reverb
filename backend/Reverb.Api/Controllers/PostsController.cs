@@ -37,7 +37,7 @@ public class PostsController(IPostsRepository postsRepository) : ControllerBase
         [FromBody] CreatePostRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await postsRepository.CreatePostAsync(request.UserGuid, request.Body, cancellationToken);
+        var result = await postsRepository.CreatePostAsync(request.AuthorId, request.Body, cancellationToken);
 
         switch (result)
         {
@@ -46,10 +46,10 @@ public class PostsController(IPostsRepository postsRepository) : ControllerBase
                     nameof(GetById),
                     new { id = created.Post.Id },
                     PostResponse.FromPost(created.Post));
-            case CreatePostResult.UnknownUserGuid:
+            case CreatePostResult.UnknownAuthorId:
                 ModelState.AddModelError(
-                    nameof(request.UserGuid),
-                    $"{nameof(request.UserGuid)} must identify an existing user.");
+                    nameof(request.AuthorId),
+                    $"{nameof(request.AuthorId)} must identify an existing user.");
                 return ValidationProblem(ModelState);
             default:
                 throw new InvalidOperationException($"Unhandled result type: {result?.GetType().Name ?? "null"}.");

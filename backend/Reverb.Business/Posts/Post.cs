@@ -1,3 +1,3 @@
 namespace Reverb.Business.Posts;
 
-public record Post(Guid Id, string Username, DateTime CreatedAt, string Body, int Likes);
+public record Post(Guid Id, Guid AuthorId, string Username, DateTime CreatedAt, string Body, int Likes);
