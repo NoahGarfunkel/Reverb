@@ -1,4 +1,5 @@
 using Reverb.Data;
+using Reverb.Data.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,18 @@ var connectionString = builder.Configuration.GetConnectionString("ReverbDb")
     ?? throw new InvalidOperationException("Connection string 'ReverbDb' not found.");
 
 builder.Services.AddData(connectionString);
+builder.Services.AddIdentityCore<UserEntity>(options =>
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        options.Password.RequiredLength = 1;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+    }
+})
+    .AddEntityFrameworkStores<ReverbDbContext>();
 
 var app = builder.Build();
 
@@ -20,10 +33,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "v1");
+        options.ConfigObject.AdditionalItems["operationsSorter"] = "method";
     });
 }
-
-app.UseHttpsRedirection();
 
 app.MapControllers();
 

@@ -11,10 +11,7 @@ public static class DataServiceCollectionExtensions
     {
         return services
             .AddDbContext<ReverbDbContext>(options =>
-                options.UseNpgsql(connectionString)
-                    .UseSeeding((context, _) => SampleData.Seed((ReverbDbContext)context))
-                    .UseAsyncSeeding((context, _, cancellationToken) =>
-                        SampleData.SeedAsync((ReverbDbContext)context, cancellationToken)))
+                options.UseNpgsql(connectionString))
             .AddScoped<IPostsRepository, EfPostsRepository>();
     }
 }

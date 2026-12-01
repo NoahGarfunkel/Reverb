@@ -12,8 +12,8 @@ public class EfPostsRepository(ReverbDbContext dbContext) : IPostsRepository
         CancellationToken cancellationToken)
     {
         var author = await dbContext.Users
-            .Where(user => user.UserGuid == authorId)
-            .Select(user => new { user.Id, user.UserGuid, user.Username })
+            .Where(user => user.Id == authorId)
+            .Select(user => new { user.Id, user.UserName })
             .SingleOrDefaultAsync(cancellationToken);
         if (author is null)
         {
@@ -30,24 +30,25 @@ public class EfPostsRepository(ReverbDbContext dbContext) : IPostsRepository
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return new CreatePostResult.Created(
-            new Post(entity.PostGuid, author.UserGuid, author.Username, entity.CreatedAt, entity.Body, entity.LikedByUsers.Count));
+            new Post(entity.PostGuid, author.Id, author.UserName!, entity.CreatedAt, entity.Body, entity.LikedByUsers.Count));
     }
 
     public Task<Post?> GetPostAsync(Guid id, CancellationToken cancellationToken)
     {
         return dbContext.Posts
             .Where(post => post.PostGuid == id)
-            .Select(post => new Post(post.PostGuid, post.Author.UserGuid, post.Author.Username, post.CreatedAt, post.Body, post.LikedByUsers.Count))
+            .Select(post => new Post(post.PostGuid, post.Author.Id, post.Author.UserName!, post.CreatedAt, post.Body, post.LikedByUsers.Count))
             .SingleOrDefaultAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<Post>> GetPostsAsync(string? username, CancellationToken cancellationToken)
     {
+        var normalizedUsername = username?.ToUpperInvariant();
         return await dbContext.Posts
-            .Where(post => username == null || post.Author.Username == username)
+            .Where(post => normalizedUsername == null || post.Author.NormalizedUserName == normalizedUsername)
             .OrderByDescending(post => post.CreatedAt)
             .ThenByDescending(post => post.Id)
-            .Select(post => new Post(post.PostGuid, post.Author.UserGuid, post.Author.Username, post.CreatedAt, post.Body, post.LikedByUsers.Count))
+            .Select(post => new Post(post.PostGuid, post.Author.Id, post.Author.UserName!, post.CreatedAt, post.Body, post.LikedByUsers.Count))
             .ToListAsync(cancellationToken);
     }
 }

@@ -1,8 +1,7 @@
+using Microsoft.AspNetCore.Identity;
+
 namespace Reverb.Data.Models;
 
-public class UserEntity
+public class UserEntity : IdentityUser<Guid>
 {
-    public int Id { get; set; }
-    public Guid UserGuid { get; set; } = Guid.CreateVersion7();
-    public required string Username { get; set; }
 }
