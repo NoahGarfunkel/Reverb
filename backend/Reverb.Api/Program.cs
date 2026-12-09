@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Reverb.Data;
 using Reverb.Data.Models;
 
@@ -11,6 +12,9 @@ var connectionString = builder.Configuration.GetConnectionString("ReverbDb")
     ?? throw new InvalidOperationException("Connection string 'ReverbDb' not found.");
 
 builder.Services.AddData(connectionString);
+
+builder.Services.AddAuthentication()
+    .AddBearerToken();
 builder.Services.AddIdentityCore<UserEntity>(options =>
 {
     if (builder.Environment.IsDevelopment())
@@ -22,7 +26,8 @@ builder.Services.AddIdentityCore<UserEntity>(options =>
         options.Password.RequireNonAlphanumeric = false;
     }
 })
-    .AddEntityFrameworkStores<ReverbDbContext>();
+    .AddEntityFrameworkStores<ReverbDbContext>()
+    .AddSignInManager();
 
 var app = builder.Build();
 

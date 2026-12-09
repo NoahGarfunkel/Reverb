@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,8 @@ namespace Reverb.Api.Controllers;
 [ApiController]
 [Route("auth")]
 public class AuthController(
-    UserManager<UserEntity> userManager) : ControllerBase
+    UserManager<UserEntity> userManager,
+    SignInManager<UserEntity> signInManager) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<IActionResult> Register(CredentialsRequest request)
@@ -51,5 +53,18 @@ public class AuthController(
         }
 
         return Ok(new UserResponse(user.Id, request.Username));
+    }
+
+    [HttpPost("login")]
+    [ProducesResponseType<AccessTokenResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Login(CredentialsRequest request)
+    {
+        signInManager.AuthenticationScheme = BearerTokenDefaults.AuthenticationScheme;
+
+        var result = await signInManager.PasswordSignInAsync(
+            request.Username, request.Password, isPersistent: false, lockoutOnFailure: true);
+
+        return result.Succeeded ? new EmptyResult() : Unauthorized();
     }
 }
