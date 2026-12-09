@@ -199,7 +199,7 @@ partial class _20261201034742_InitialCreate
                     .IsUnique()
                     .HasDatabaseName("UserNameIndex");
 
-                b.ToTable("Users");
+                b.ToTable("AspNetUsers");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>

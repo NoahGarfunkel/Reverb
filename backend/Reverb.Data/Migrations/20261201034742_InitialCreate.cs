@@ -13,7 +13,7 @@ public partial class _20261201034742_InitialCreate : Migration
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable(
-            name: "Users",
+            name: "AspNetUsers",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -34,7 +34,7 @@ public partial class _20261201034742_InitialCreate : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_Users", x => x.Id);
+                table.PrimaryKey("PK_AspNetUsers", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -51,9 +51,9 @@ public partial class _20261201034742_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_AspNetUserClaims", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_AspNetUserClaims_Users_UserId",
+                    name: "FK_AspNetUserClaims_AspNetUsers_UserId",
                     column: x => x.UserId,
-                    principalTable: "Users",
+                    principalTable: "AspNetUsers",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -71,9 +71,9 @@ public partial class _20261201034742_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_AspNetUserLogins", x => new { x.LoginProvider, x.ProviderKey });
                 table.ForeignKey(
-                    name: "FK_AspNetUserLogins_Users_UserId",
+                    name: "FK_AspNetUserLogins_AspNetUsers_UserId",
                     column: x => x.UserId,
-                    principalTable: "Users",
+                    principalTable: "AspNetUsers",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -91,9 +91,9 @@ public partial class _20261201034742_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_AspNetUserTokens", x => new { x.UserId, x.LoginProvider, x.Name });
                 table.ForeignKey(
-                    name: "FK_AspNetUserTokens_Users_UserId",
+                    name: "FK_AspNetUserTokens_AspNetUsers_UserId",
                     column: x => x.UserId,
-                    principalTable: "Users",
+                    principalTable: "AspNetUsers",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -113,9 +113,9 @@ public partial class _20261201034742_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_Posts", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_Posts_Users_AuthorId",
+                    name: "FK_Posts_AspNetUsers_AuthorId",
                     column: x => x.AuthorId,
-                    principalTable: "Users",
+                    principalTable: "AspNetUsers",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -137,9 +137,9 @@ public partial class _20261201034742_InitialCreate : Migration
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
-                    name: "FK_PostLikes_Users_UserId",
+                    name: "FK_PostLikes_AspNetUsers_UserId",
                     column: x => x.UserId,
-                    principalTable: "Users",
+                    principalTable: "AspNetUsers",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -172,12 +172,12 @@ public partial class _20261201034742_InitialCreate : Migration
 
         migrationBuilder.CreateIndex(
             name: "EmailIndex",
-            table: "Users",
+            table: "AspNetUsers",
             column: "NormalizedEmail");
 
         migrationBuilder.CreateIndex(
             name: "UserNameIndex",
-            table: "Users",
+            table: "AspNetUsers",
             column: "NormalizedUserName",
             unique: true);
     }
@@ -201,6 +201,6 @@ public partial class _20261201034742_InitialCreate : Migration
             name: "Posts");
 
         migrationBuilder.DropTable(
-            name: "Users");
+            name: "AspNetUsers");
     }
 }

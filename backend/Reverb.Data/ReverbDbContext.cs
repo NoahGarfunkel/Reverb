@@ -14,8 +14,6 @@ public class ReverbDbContext(DbContextOptions<ReverbDbContext> options)
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<UserEntity>().ToTable("Users");
-
         modelBuilder.ApplyConfiguration(new PostConfiguration());
     }
 }
