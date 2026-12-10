@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.example.reverb.ui.screen.FeedScreen
-import com.example.reverb.ui.screen.ProfileScreen
+import com.example.reverb.ui.screen.FeedRoute
+import com.example.reverb.ui.screen.ProfileRoute
 
 @Composable
 fun ReverbNavigation() {
@@ -63,10 +63,10 @@ fun ReverbNavigation() {
             backStack = backStack,
             entryProvider = entryProvider {
                 entry<Feed> {
-                    FeedScreen()
+                    FeedRoute()
                 }
                 entry<Profile>{
-                    ProfileScreen()
+                    ProfileRoute()
                 }
             },
             modifier = Modifier.padding(innerPadding)

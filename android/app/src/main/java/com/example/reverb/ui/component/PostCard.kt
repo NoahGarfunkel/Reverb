@@ -23,10 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.reverb.ui.theme.ReverbTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 @Composable
@@ -80,4 +84,17 @@ private fun RelativeTime(time: Instant){
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PostCardPreview() {
+    ReverbTheme {
+        PostCard(
+            username = "noah",
+            createdAt = Clock.System.now() - 5.minutes,
+            body = "Just shipped the first version of the feed.",
+            likes = 12
+        )
+    }
 }
