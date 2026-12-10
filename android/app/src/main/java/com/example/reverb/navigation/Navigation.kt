@@ -15,11 +15,12 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.example.reverb.ui.screen.FeedRoute
+import com.example.reverb.ui.screen.LoginScreen
 import com.example.reverb.ui.screen.ProfileRoute
 
 @Composable
 fun ReverbNavigation() {
-    val backStack = rememberNavBackStack(Feed)
+    val backStack = rememberNavBackStack(Login)
 
     Scaffold(
         bottomBar = {
@@ -64,6 +65,9 @@ fun ReverbNavigation() {
             entryProvider = entryProvider {
                 entry<Feed> {
                     FeedRoute()
+                }
+                entry<Login> {
+                    LoginScreen()
                 }
                 entry<Profile>{
                     ProfileRoute()
