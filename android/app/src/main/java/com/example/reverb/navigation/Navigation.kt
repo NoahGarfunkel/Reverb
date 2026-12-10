@@ -21,42 +21,46 @@ import com.example.reverb.ui.screen.ProfileRoute
 @Composable
 fun ReverbNavigation() {
     val backStack = rememberNavBackStack(Login)
+    val currentRoute = backStack.lastOrNull()
+    val showBottomBar = currentRoute == Feed || currentRoute == Profile
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = backStack.lastOrNull() == Feed,
-                    onClick = {
-                        backStack.clear()
-                        backStack.add(Feed)
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Home,
-                            contentDescription = "Feed"
-                        )
-                    },
-                    label = {
-                        Text("Feed")
-                    }
-                )
-                NavigationBarItem(
-                    selected = backStack.lastOrNull() == Profile,
-                    onClick = {
-                        backStack.clear()
-                        backStack.add(Profile)
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.AccountCircle,
-                            contentDescription = "Profile icon"
-                        )
-                    },
-                    label = {
-                        Text("Profile")
-                    }
-                )
+            if (showBottomBar) {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = currentRoute == Feed,
+                        onClick = {
+                            backStack.clear()
+                            backStack.add(Feed)
+                        },
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Home,
+                                contentDescription = "Feed"
+                            )
+                        },
+                        label = {
+                            Text("Feed")
+                        }
+                    )
+                    NavigationBarItem(
+                        selected = currentRoute == Profile,
+                        onClick = {
+                            backStack.clear()
+                            backStack.add(Profile)
+                        },
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = "Profile icon"
+                            )
+                        },
+                        label = {
+                            Text("Profile")
+                        }
+                    )
+                }
             }
         }
     ) { innerPadding ->
