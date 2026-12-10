@@ -37,12 +37,12 @@ class ProfileViewModel @Inject constructor(
             if (_uiState.value.isLoading) return@launch
 
             try {
-                _uiState.update { it.copy(isLoading = true) }
+                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
                 val posts = repository.getPosts(CURRENT_USERNAME)
-                _uiState.update { it.copy(posts = posts, errorMessage = null) }
+                _uiState.update { it.copy(posts = posts) }
             } catch (_: IOException) {
-                _uiState.update { current ->
-                    current.copy(errorMessage = "Couldn’t load posts. Pull down to try again.")
+                _uiState.update { currentState ->
+                    currentState.copy(errorMessage = "Couldn’t load posts. Pull down to try again.")
                 }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }

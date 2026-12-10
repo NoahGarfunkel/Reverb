@@ -15,7 +15,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.example.reverb.ui.screen.FeedRoute
-import com.example.reverb.ui.screen.LoginScreen
+import com.example.reverb.ui.screen.LoginRoute
 import com.example.reverb.ui.screen.ProfileRoute
 
 @Composable
@@ -67,7 +67,10 @@ fun ReverbNavigation() {
                     FeedRoute()
                 }
                 entry<Login> {
-                    LoginScreen()
+                    LoginRoute(onLoginSuccess = {
+                        backStack.clear()
+                        backStack.add(Feed)
+                    })
                 }
                 entry<Profile>{
                     ProfileRoute()
