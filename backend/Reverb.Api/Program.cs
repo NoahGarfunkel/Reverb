@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Reverb.Api.Auth;
 using Reverb.Data;
 using Reverb.Data.Models;
 
@@ -28,6 +29,7 @@ builder.Services.AddIdentityCore<UserEntity>(options =>
 })
     .AddEntityFrameworkStores<ReverbDbContext>()
     .AddSignInManager();
+builder.Services.AddScoped<IdentityAuthService>();
 
 var app = builder.Build();
 
