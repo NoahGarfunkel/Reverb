@@ -1,4 +1,9 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Reverb.Api.Posts;
 using Reverb.Business.Posts;
 
@@ -6,7 +11,9 @@ namespace Reverb.Api.Controllers;
 
 [ApiController]
 [Route("posts")]
-public class PostsController(IPostsRepository postsRepository) : ControllerBase
+public class PostsController(
+    IPostsRepository postsRepository,
+    IOptions<IdentityOptions> identityOptions) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<PostResponse>>> Get(
@@ -31,28 +38,33 @@ public class PostsController(IPostsRepository postsRepository) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(AuthenticationSchemes = BearerTokenDefaults.AuthenticationScheme)]
     [ProducesResponseType<PostResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<PostResponse>> Create(
         [FromBody] CreatePostRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await postsRepository.CreatePostAsync(request.AuthorId, request.Body, cancellationToken);
-
-        switch (result)
+        if (!Guid.TryParse(
+                User.FindFirstValue(identityOptions.Value.ClaimsIdentity.UserIdClaimType),
+                out var authorId) || authorId == Guid.Empty)
         {
-            case CreatePostResult.Created created:
-                return CreatedAtAction(
-                    nameof(GetById),
-                    new { id = created.Post.Id },
-                    PostResponse.FromPost(created.Post));
-            case CreatePostResult.UnknownAuthorId:
-                ModelState.AddModelError(
-                    nameof(request.AuthorId),
-                    $"{nameof(request.AuthorId)} must identify an existing user.");
-                return ValidationProblem(ModelState);
-            default:
-                throw new InvalidOperationException($"Unhandled result type: {result?.GetType().Name ?? "null"}.");
+            return Forbid();
         }
+
+        var result = await postsRepository.CreatePostAsync(authorId, request.Body, cancellationToken);
+
+        return result switch
+        {
+            CreatePostResult.Created created => CreatedAtAction(
+                nameof(GetById),
+                new { id = created.Post.Id },
+                PostResponse.FromPost(created.Post)),
+            CreatePostResult.UnknownAuthorId => Forbid(),
+            _ => throw new InvalidOperationException(
+                $"Unhandled result type: {result.GetType().Name}."),
+        };
     }
 }

@@ -16,6 +16,7 @@ builder.Services.AddData(connectionString);
 
 builder.Services.AddAuthentication()
     .AddBearerToken();
+builder.Services.AddAuthorization();
 builder.Services.AddIdentityCore<UserEntity>(options =>
 {
     if (builder.Environment.IsDevelopment())
@@ -44,6 +45,8 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
