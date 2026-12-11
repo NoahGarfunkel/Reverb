@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -27,14 +31,15 @@ import com.example.reverb.ui.viewmodel.FeedUiState
 import com.example.reverb.ui.viewmodel.FeedViewModel
 
 @Composable
-fun FeedRoute() {
+fun FeedRoute(onCreatePost: () -> Unit) {
     val viewModel: FeedViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     FeedScreen(
         uiState = uiState,
         onRefresh = viewModel::loadPosts,
-        onErrorShown = viewModel::clearError
+        onErrorShown = viewModel::clearError,
+        onCreatePost = onCreatePost
     )
 }
 
@@ -42,7 +47,8 @@ fun FeedRoute() {
 private fun FeedScreen(
     uiState: FeedUiState,
     onRefresh: () -> Unit,
-    onErrorShown: () -> Unit
+    onErrorShown: () -> Unit,
+    onCreatePost: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -59,7 +65,12 @@ private fun FeedScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onCreatePost) {
+                Icon(Icons.Default.Add, contentDescription = "Create post")
+            }
+        }
     ) { innerPadding ->
         PullToRefreshBox(
             isRefreshing = uiState.isLoading,
@@ -88,7 +99,8 @@ private fun FeedScreenPreview() {
         FeedScreen(
             uiState = FeedUiState(posts = previewPosts()),
             onRefresh = {},
-            onErrorShown = {}
+            onErrorShown = {},
+            onCreatePost = {}
         )
     }
 }
@@ -100,7 +112,8 @@ private fun FeedScreenLoadingPreview() {
         FeedScreen(
             uiState = FeedUiState(isLoading = true),
             onRefresh = {},
-            onErrorShown = {}
+            onErrorShown = {},
+            onCreatePost = {}
         )
     }
 }
@@ -115,7 +128,8 @@ private fun FeedScreenErrorPreview() {
                 errorMessage = "Couldn’t load posts. Pull down to try again."
             ),
             onRefresh = {},
-            onErrorShown = {}
+            onErrorShown = {},
+            onCreatePost = {}
         )
     }
 }

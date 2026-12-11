@@ -11,3 +11,6 @@ data object Login : NavKey
 
 @Serializable
 data object Profile : NavKey
+
+@Serializable
+data object CreatePost : NavKey
