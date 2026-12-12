@@ -43,7 +43,7 @@ class LoginViewModel @Inject constructor(
                 val errorMessage = when (exception.failure) {
                     DataAccessFailure.Connectivity ->
                         "We couldn’t reach Reverb. Check your connection and try again."
-                    DataAccessFailure.General -> "Couldn’t sign in. Please try again."
+                    DataAccessFailure.General -> "We couldn’t sign you in. Please try again."
                 }
                 _uiState.update { it.copy(errorMessage = errorMessage) }
             } finally {
