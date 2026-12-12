@@ -8,8 +8,10 @@ data class LoginRequest(
     val password: String
 )
 
-sealed interface LoginResult {
-    data object Success : LoginResult
-    data object InvalidCredentials : LoginResult
-    data object Failure : LoginResult
-}
+@Serializable
+data class AccessTokenResponse(
+    val tokenType: String,
+    val accessToken: String,
+    val expiresIn: Long,
+    val refreshToken: String
+)

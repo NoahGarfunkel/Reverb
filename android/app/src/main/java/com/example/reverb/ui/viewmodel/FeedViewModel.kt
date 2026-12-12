@@ -2,6 +2,7 @@ package com.example.reverb.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.model.Post
 import com.example.reverb.data.repository.PostRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -10,7 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.io.IOException
 import javax.inject.Inject
 
 data class FeedUiState(
@@ -38,9 +38,9 @@ class FeedViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = true, errorMessage = null) }
                 val posts = repository.getPosts()
                 _uiState.update { it.copy(posts = posts) }
-            } catch (_: IOException) {
-                _uiState.update { currentState ->
-                    currentState.copy(errorMessage = "Couldn’t load posts. Pull down to try again.")
+            } catch (_: DataAccessException) {
+                _uiState.update {
+                    it.copy(errorMessage = "Couldn’t load posts. Pull down to try again.")
                 }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }

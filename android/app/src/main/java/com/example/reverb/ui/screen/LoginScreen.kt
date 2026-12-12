@@ -131,7 +131,7 @@ private fun LoginScreenErrorPreview() {
         LoginScreen(
             username = rememberTextFieldState("noah"),
             password = rememberTextFieldState("secret"),
-            uiState = LoginUiState(errorMessage = "Incorrect username or password."),
+            uiState = LoginUiState(errorMessage = "Couldn’t sign in. Please try again."),
             onLogin = {}
         )
     }

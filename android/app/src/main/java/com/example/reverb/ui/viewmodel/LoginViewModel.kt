@@ -3,7 +3,8 @@ package com.example.reverb.ui.viewmodel
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.reverb.data.model.LoginResult
+import com.example.reverb.data.DataAccessException
+import com.example.reverb.data.DataAccessFailure
 import com.example.reverb.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,19 +37,15 @@ class LoginViewModel @Inject constructor(
             try {
                 _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-                val result = repository.login(username.text.toString(), password.text.toString())
-
-                _uiState.update { currentState ->
-                    when (result) {
-                        LoginResult.Success -> currentState.copy(isLoggedIn = true)
-                        LoginResult.InvalidCredentials ->
-                            currentState.copy(errorMessage = "Incorrect username or password.")
-                        LoginResult.Failure ->
-                            currentState.copy(
-                                errorMessage = "Couldn’t sign in. Check your connection and try again."
-                            )
-                    }
+                repository.login(username.text.toString(), password.text.toString())
+                _uiState.update { it.copy(isLoggedIn = true) }
+            } catch (exception: DataAccessException) {
+                val errorMessage = when (exception.failure) {
+                    DataAccessFailure.Connectivity ->
+                        "We couldn’t reach Reverb. Check your connection and try again."
+                    DataAccessFailure.General -> "Couldn’t sign in. Please try again."
                 }
+                _uiState.update { it.copy(errorMessage = errorMessage) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }

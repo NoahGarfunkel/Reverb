@@ -19,6 +19,7 @@ object NetworkModule {
     @Singleton
     fun provideHttpClient(): HttpClient =
         HttpClient(Android) {
+            expectSuccess = true
             install(ContentNegotiation) {
                 json()
             }
