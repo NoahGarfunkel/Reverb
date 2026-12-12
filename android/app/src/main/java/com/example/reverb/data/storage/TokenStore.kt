@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,6 +22,11 @@ class TokenStore @Inject constructor(@ApplicationContext context: Context) {
             preferences[REFRESH_TOKEN] = refreshToken
         }
     }
+
+    suspend fun getAccessToken(): String =
+        checkNotNull(dataStore.data.first()[ACCESS_TOKEN]) {
+            "An access token is required to create a post."
+        }
 
     private companion object {
         val ACCESS_TOKEN = stringPreferencesKey("access_token")

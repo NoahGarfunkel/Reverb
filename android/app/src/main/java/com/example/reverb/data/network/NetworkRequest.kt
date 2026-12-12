@@ -28,6 +28,6 @@ internal suspend fun <T> networkRequest(
         } else {
             DataAccessFailure.General
         }
-        throw DataAccessException(failure, exception)
+        throw DataAccessException(failure = failure)
     }
 }

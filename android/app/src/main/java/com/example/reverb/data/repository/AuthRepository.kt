@@ -2,7 +2,6 @@ package com.example.reverb.data.repository
 
 import android.util.Log
 import com.example.reverb.data.DataAccessException
-import com.example.reverb.data.DataAccessFailure
 import com.example.reverb.data.model.AccessTokenResponse
 import com.example.reverb.data.model.LoginRequest
 import com.example.reverb.data.network.networkRequest
@@ -32,9 +31,9 @@ class AuthRepository @Inject constructor(
 
         try {
             tokenStore.save(tokens.accessToken, tokens.refreshToken)
-        } catch (exception: IOException) {
+        } catch (_: IOException) {
             Log.w("AuthRepository", "Unable to save sign-in data.")
-            throw DataAccessException(DataAccessFailure.General, exception)
+            throw DataAccessException()
         }
     }
 }

@@ -6,6 +6,5 @@ internal enum class DataAccessFailure {
 }
 
 internal class DataAccessException(
-    val failure: DataAccessFailure,
-    cause: Throwable? = null
-) : Exception(null, cause)
+    val failure: DataAccessFailure = DataAccessFailure.General
+) : Exception()
