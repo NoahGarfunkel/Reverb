@@ -1,10 +1,11 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Reverb.Business.Posts;
 using Reverb.Data.Models;
 
 namespace Reverb.Data.Repositories;
 
-public class EfPostsRepository(ReverbDbContext dbContext) : IPostsRepository
+public class EfPostsRepository(ReverbDbContext dbContext, ILookupNormalizer normalizer) : IPostsRepository
 {
     public async Task<CreatePostResult> CreatePostAsync(
         Guid authorId,
@@ -41,14 +42,25 @@ public class EfPostsRepository(ReverbDbContext dbContext) : IPostsRepository
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Post>> GetPostsAsync(string? username, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<Post>> GetPostsAsync(string? username, CancellationToken cancellationToken)
     {
-        var normalizedUsername = username?.ToUpperInvariant();
-        return await dbContext.Posts
-            .Where(post => normalizedUsername == null || post.Author.NormalizedUserName == normalizedUsername)
+        var posts = dbContext.Posts.AsQueryable();
+        if (username is not null)
+        {
+            var normalizedUsername = normalizer.NormalizeName(username);
+            posts = posts.Where(post => post.Author.NormalizedUserName == normalizedUsername);
+        }
+
+        return LoadPostsAsync(posts, cancellationToken);
+    }
+
+    public Task<IReadOnlyList<Post>> GetPostsByAuthorIdAsync(Guid authorId, CancellationToken cancellationToken) =>
+        LoadPostsAsync(dbContext.Posts.Where(post => post.AuthorId == authorId), cancellationToken);
+
+    private static async Task<IReadOnlyList<Post>> LoadPostsAsync(IQueryable<PostEntity> posts, CancellationToken cancellationToken) =>
+        await posts
             .OrderByDescending(post => post.CreatedAt)
             .ThenByDescending(post => post.Id)
             .Select(post => new Post(post.PostGuid, post.Author.Id, post.Author.UserName!, post.CreatedAt, post.Body, post.LikedByUsers.Count))
             .ToListAsync(cancellationToken);
-    }
 }
