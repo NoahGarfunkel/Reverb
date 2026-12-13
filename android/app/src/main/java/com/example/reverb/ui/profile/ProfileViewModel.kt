@@ -1,4 +1,4 @@
-package com.example.reverb.ui.viewmodel
+package com.example.reverb.ui.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

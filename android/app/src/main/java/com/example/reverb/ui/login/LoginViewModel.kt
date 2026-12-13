@@ -1,4 +1,4 @@
-package com.example.reverb.ui.viewmodel
+package com.example.reverb.ui.login
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel

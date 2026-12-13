@@ -1,4 +1,4 @@
-package com.example.reverb.ui.viewmodel
+package com.example.reverb.ui.feed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,13 +15,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class FeedUiState(
-    val posts: List<Post> = emptyList(),
+private data class FeedLoadState(
     val errorMessage: String? = null,
     val isLoading: Boolean = false
 )
 
-private data class FeedLoadState(
+data class FeedUiState(
+    val posts: List<Post> = emptyList(),
     val errorMessage: String? = null,
     val isLoading: Boolean = false
 )

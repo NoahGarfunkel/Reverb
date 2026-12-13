@@ -1,4 +1,4 @@
-package com.example.reverb.ui.screen
+package com.example.reverb.ui.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,8 +36,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.data.model.Post
 import com.example.reverb.ui.preview.previewPosts
 import com.example.reverb.ui.theme.ReverbTheme
-import com.example.reverb.ui.viewmodel.ProfileUiState
-import com.example.reverb.ui.viewmodel.ProfileViewModel
+import com.example.reverb.ui.profile.ProfileUiState
+import com.example.reverb.ui.profile.ProfileViewModel
 
 @Composable
 fun ProfileRoute() {

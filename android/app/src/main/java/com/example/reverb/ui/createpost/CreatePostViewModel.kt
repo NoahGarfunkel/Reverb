@@ -1,4 +1,4 @@
-package com.example.reverb.ui.viewmodel
+package com.example.reverb.ui.createpost
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
@@ -32,7 +32,7 @@ class CreatePostViewModel @Inject constructor(
     fun createPost() {
         viewModelScope.launch {
             if (_uiState.value.isLoading || _uiState.value.postCreated) return@launch
-            
+
             try {
                 _uiState.update { it.copy(isLoading = true, errorMessage = null) }
                 repository.createPost(body.text.toString())

@@ -16,10 +16,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.example.reverb.ui.screen.CreatePostRoute
-import com.example.reverb.ui.screen.FeedRoute
-import com.example.reverb.ui.screen.LoginRoute
-import com.example.reverb.ui.screen.ProfileRoute
+import com.example.reverb.ui.createpost.CreatePostRoute
+import com.example.reverb.ui.feed.FeedRoute
+import com.example.reverb.ui.login.LoginRoute
+import com.example.reverb.ui.profile.ProfileRoute
 
 @Composable
 fun ReverbNavigation() {

@@ -1,4 +1,4 @@
-package com.example.reverb.ui.screen
+package com.example.reverb.ui.feed
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,11 +24,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.reverb.ui.component.PostCard
 import com.example.reverb.ui.preview.previewPosts
 import com.example.reverb.ui.theme.ReverbTheme
-import com.example.reverb.ui.viewmodel.FeedUiState
-import com.example.reverb.ui.viewmodel.FeedViewModel
+import com.example.reverb.ui.feed.FeedUiState
+import com.example.reverb.ui.feed.FeedViewModel
 
 @Composable
 fun FeedRoute(onCreatePost: () -> Unit) {

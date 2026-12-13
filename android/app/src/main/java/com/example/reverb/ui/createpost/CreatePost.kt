@@ -1,5 +1,6 @@
-package com.example.reverb.ui.screen
+package com.example.reverb.ui.createpost
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.ui.theme.ReverbTheme
-import com.example.reverb.ui.viewmodel.CreatePostUiState
-import com.example.reverb.ui.viewmodel.CreatePostViewModel
+import com.example.reverb.ui.createpost.CreatePostUiState
+import com.example.reverb.ui.createpost.CreatePostViewModel
 
 @Composable
 fun CreatePostRoute(onPostCreated: () -> Unit) {

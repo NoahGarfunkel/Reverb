@@ -1,4 +1,4 @@
-package com.example.reverb.ui.component
+package com.example.reverb.ui.feed
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column

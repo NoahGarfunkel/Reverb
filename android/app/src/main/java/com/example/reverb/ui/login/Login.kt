@@ -1,4 +1,4 @@
-package com.example.reverb.ui.screen
+package com.example.reverb.ui.login
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.ui.theme.ReverbTheme
-import com.example.reverb.ui.viewmodel.LoginUiState
-import com.example.reverb.ui.viewmodel.LoginViewModel
+import com.example.reverb.ui.login.LoginUiState
+import com.example.reverb.ui.login.LoginViewModel
 
 @Composable
 fun LoginRoute(onLoginSuccess: () -> Unit) {
