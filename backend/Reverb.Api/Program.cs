@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Identity;
 using Reverb.Api.Auth;
+using Reverb.Api.Posts;
 using Reverb.Data;
 using Reverb.Data.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddValidation();
 
 builder.Services.AddOpenApi();
 
@@ -47,6 +48,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllers();
+app.MapAuthEndpoints();
+app.MapPostEndpoints();
 
 app.Run();
