@@ -7,8 +7,10 @@ import com.example.reverb.data.model.Post
 import com.example.reverb.data.repository.PostRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -19,12 +21,28 @@ data class FeedUiState(
     val isLoading: Boolean = false
 )
 
+private data class FeedLoadState(
+    val errorMessage: String? = null,
+    val isLoading: Boolean = false
+)
+
 @HiltViewModel
 class FeedViewModel @Inject constructor(
-    private val repository: PostRepository
+    private val postRepository: PostRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(FeedUiState())
-    val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
+    private val _loadState = MutableStateFlow(FeedLoadState())
+    val uiState: StateFlow<FeedUiState> =
+        combine(_loadState, postRepository.feed) { loadState, posts ->
+            FeedUiState(
+                posts = posts,
+                errorMessage = loadState.errorMessage,
+                isLoading = loadState.isLoading
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = FeedUiState()
+        )
 
     init {
         loadPosts()
@@ -32,24 +50,21 @@ class FeedViewModel @Inject constructor(
 
     fun loadPosts() {
         viewModelScope.launch {
-            if (_uiState.value.isLoading) return@launch
-
+            if (_loadState.value.isLoading) return@launch
             try {
-                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-                val posts = repository.getPosts()
-                _uiState.update { it.copy(posts = posts) }
+                _loadState.update { it.copy(isLoading = true, errorMessage = null) }
+                postRepository.refreshFeed()
             } catch (_: DataAccessException) {
-                _uiState.update {
+                _loadState.update {
                     it.copy(errorMessage = "Couldn’t load posts. Pull down to try again.")
                 }
             } finally {
-                _uiState.update { it.copy(isLoading = false) }
+                _loadState.update { it.copy(isLoading = false) }
             }
-
         }
     }
 
     fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+        _loadState.update { it.copy(errorMessage = null) }
     }
 }
