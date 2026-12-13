@@ -11,10 +11,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.example.reverb.ui.screen.CreatePostScreen
+import com.example.reverb.ui.screen.CreatePostRoute
 import com.example.reverb.ui.screen.FeedRoute
 import com.example.reverb.ui.screen.LoginRoute
 import com.example.reverb.ui.screen.ProfileRoute
@@ -67,6 +69,10 @@ fun ReverbNavigation() {
     ) { innerPadding ->
         NavDisplay(
             backStack = backStack,
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator()
+            ),
             entryProvider = entryProvider {
                 entry<Feed> {
                     FeedRoute(onCreatePost = { backStack.add(CreatePost) })
@@ -81,7 +87,11 @@ fun ReverbNavigation() {
                     ProfileRoute()
                 }
                 entry<CreatePost> {
-                    CreatePostScreen()
+                    CreatePostRoute(
+                        onPostCreated = {
+                            backStack.removeLastOrNull()
+                        }
+                    )
                 }
             },
             modifier = Modifier.padding(innerPadding)
