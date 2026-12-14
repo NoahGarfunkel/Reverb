@@ -1,7 +1,6 @@
 package com.example.reverb.data.storage
 
 import android.content.Context
-import android.util.Log
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -26,7 +25,6 @@ class TokenStore @Inject constructor(@ApplicationContext context: Context) {
                 preferences[REFRESH_TOKEN] = refreshToken
             }
         } catch (_: IOException) {
-            Log.w("TokenStore", "Unable to save tokens.")
             throw DataAccessException()
         }
     }
@@ -35,7 +33,6 @@ class TokenStore @Inject constructor(@ApplicationContext context: Context) {
         val accessToken = try {
             dataStore.data.first()[ACCESS_TOKEN]
         } catch (_: IOException) {
-            Log.w("TokenStore", "Unable to read stored access token.")
             throw DataAccessException()
         }
         return checkNotNull(accessToken) {

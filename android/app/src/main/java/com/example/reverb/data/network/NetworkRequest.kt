@@ -1,6 +1,5 @@
 package com.example.reverb.data.network
 
-import android.util.Log
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.DataAccessFailure
 import io.ktor.client.call.NoTransformationFoundException
@@ -22,7 +21,6 @@ internal suspend fun <T> networkRequest(
             exception is ContentConvertException
         if (!isExpectedFailure) throw exception
 
-        Log.w("Network", "API request failed: ${exception::class.simpleName}")
         val failure = if (exception is IOException) {
             DataAccessFailure.Connectivity
         } else {
