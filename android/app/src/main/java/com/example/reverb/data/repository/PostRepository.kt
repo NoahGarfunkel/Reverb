@@ -1,7 +1,5 @@
 package com.example.reverb.data.repository
 
-import android.util.Log
-import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.model.CreatePostRequest
 import com.example.reverb.data.model.Post
 import com.example.reverb.data.network.networkRequest
@@ -18,7 +16,6 @@ import io.ktor.http.contentType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -37,17 +34,21 @@ class PostRepository @Inject constructor(
             }.body()
         }
 
+    suspend fun getAuthenticatedUserPosts(): List<Post> {
+        val accessToken = tokenStore.getAccessToken()
+        return networkRequest {
+            client.get("posts/me") {
+                bearerAuth(accessToken)
+            }.body()
+        }
+    }
+
     suspend fun refreshFeed() {
         _feed.value = getPosts()
     }
 
     suspend fun createPost(body: String): Post {
-        val accessToken = try {
-            tokenStore.getAccessToken()
-        } catch (_: IOException) {
-            Log.w("PostRepository", "Unable to read stored access token.")
-            throw DataAccessException()
-        }
+        val accessToken = tokenStore.getAccessToken()
 
         val post = networkRequest {
             client.post("posts") {

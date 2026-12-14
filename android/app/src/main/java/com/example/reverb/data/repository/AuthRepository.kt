@@ -1,7 +1,5 @@
 package com.example.reverb.data.repository
 
-import android.util.Log
-import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.model.AccessTokenResponse
 import com.example.reverb.data.model.LoginRequest
 import com.example.reverb.data.network.networkRequest
@@ -12,7 +10,6 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
-import kotlinx.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,11 +26,6 @@ class AuthRepository @Inject constructor(
             }.body<AccessTokenResponse>()
         }
 
-        try {
-            tokenStore.save(tokens.accessToken, tokens.refreshToken)
-        } catch (_: IOException) {
-            Log.w("AuthRepository", "Unable to save sign-in data.")
-            throw DataAccessException()
-        }
+        tokenStore.save(tokens.accessToken, tokens.refreshToken)
     }
 }

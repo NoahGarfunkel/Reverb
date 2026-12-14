@@ -19,8 +19,6 @@ data class ProfileUiState(
     val isLoading: Boolean = false
 )
 
-private const val CURRENT_USERNAME = "acegickmo"
-
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val repository: PostRepository
@@ -38,7 +36,7 @@ class ProfileViewModel @Inject constructor(
 
             try {
                 _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-                val posts = repository.getPosts(CURRENT_USERNAME)
+                val posts = repository.getAuthenticatedUserPosts()
                 _uiState.update { it.copy(posts = posts) }
             } catch (_: DataAccessException) {
                 _uiState.update {
