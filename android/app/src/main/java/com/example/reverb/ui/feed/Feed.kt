@@ -37,7 +37,7 @@ fun FeedRoute(onCreatePost: () -> Unit) {
     FeedScreen(
         uiState = uiState,
         onRefresh = viewModel::loadPosts,
-        onErrorShown = viewModel::clearError,
+        onErrorSnackbarFinished = viewModel::clearError,
         onCreatePost = onCreatePost
     )
 }
@@ -46,7 +46,7 @@ fun FeedRoute(onCreatePost: () -> Unit) {
 private fun FeedScreen(
     uiState: FeedUiState,
     onRefresh: () -> Unit,
-    onErrorShown: () -> Unit,
+    onErrorSnackbarFinished: () -> Unit,
     onCreatePost: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -59,7 +59,7 @@ private fun FeedScreen(
                 withDismissAction = true,
                 duration = SnackbarDuration.Long
             )
-            onErrorShown()
+            onErrorSnackbarFinished()
         }
     }
 
@@ -98,7 +98,7 @@ private fun FeedScreenPreview() {
         FeedScreen(
             uiState = FeedUiState(posts = previewPosts()),
             onRefresh = {},
-            onErrorShown = {},
+            onErrorSnackbarFinished = {},
             onCreatePost = {}
         )
     }
@@ -111,7 +111,7 @@ private fun FeedScreenLoadingPreview() {
         FeedScreen(
             uiState = FeedUiState(isLoading = true),
             onRefresh = {},
-            onErrorShown = {},
+            onErrorSnackbarFinished = {},
             onCreatePost = {}
         )
     }
@@ -127,7 +127,7 @@ private fun FeedScreenErrorPreview() {
                 errorMessage = "Couldn’t load posts. Pull down to try again."
             ),
             onRefresh = {},
-            onErrorShown = {},
+            onErrorSnackbarFinished = {},
             onCreatePost = {}
         )
     }

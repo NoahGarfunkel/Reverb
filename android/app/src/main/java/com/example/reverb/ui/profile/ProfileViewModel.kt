@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 data class ProfileUiState(
     val posts: List<Post> = emptyList(),
-    val errorMessage: String? = null,
+    val postsErrorMessage: String? = null,
     val isLoading: Boolean = false
 )
 
@@ -35,12 +35,12 @@ class ProfileViewModel @Inject constructor(
             if (_uiState.value.isLoading) return@launch
 
             try {
-                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+                _uiState.update { it.copy(isLoading = true, postsErrorMessage = null) }
                 val posts = repository.getAuthenticatedUserPosts()
                 _uiState.update { it.copy(posts = posts) }
             } catch (_: DataAccessException) {
                 _uiState.update {
-                    it.copy(errorMessage = "Couldn’t load posts. Pull down to try again.")
+                    it.copy(postsErrorMessage = "Couldn’t load posts. Pull down to try again.")
                 }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
@@ -49,7 +49,7 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+    fun clearPostsError() {
+        _uiState.update { it.copy(postsErrorMessage = null) }
     }
 }

@@ -45,14 +45,15 @@ import com.example.reverb.ui.preview.previewPosts
 import com.example.reverb.ui.theme.ReverbTheme
 
 @Composable
-fun ProfileRoute() {
+fun ProfileRoute(onSignOut: () -> Unit) {
     val viewModel: ProfileViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     ProfileScreen(
         uiState = uiState,
         onRefresh = viewModel::loadPosts,
-        onErrorShown = viewModel::clearError
+        onPostsErrorSnackbarFinished = viewModel::clearPostsError,
+        onSignOut = onSignOut
     )
 }
 
@@ -60,26 +61,27 @@ fun ProfileRoute() {
 private fun ProfileScreen(
     uiState: ProfileUiState,
     onRefresh: () -> Unit,
-    onErrorShown: () -> Unit
+    onPostsErrorSnackbarFinished: () -> Unit,
+    onSignOut: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(uiState.errorMessage) {
-        val message = uiState.errorMessage
+    LaunchedEffect(uiState.postsErrorMessage) {
+        val message = uiState.postsErrorMessage
         if (message != null) {
             snackbarHostState.showSnackbar(
                 message = message,
                 withDismissAction = true,
                 duration = SnackbarDuration.Long
             )
-            onErrorShown()
+            onPostsErrorSnackbarFinished()
         }
     }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            ProfileOverflowMenu()
+            ProfileOverflowMenu(onSignOut = onSignOut)
         }
     ) { innerPadding ->
         PullToRefreshBox(
@@ -129,7 +131,7 @@ private fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileOverflowMenu() {
+private fun ProfileOverflowMenu(onSignOut: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
 
     Box(
@@ -146,7 +148,10 @@ private fun ProfileOverflowMenu() {
             ) {
                 DropdownMenuItem(
                     text = { Text("Sign out") },
-                    onClick = { expanded = false }
+                    onClick = {
+                        expanded = false
+                        onSignOut()
+                    }
                 )
             }
         }
@@ -169,7 +174,8 @@ private fun ProfileScreenPreview() {
         ProfileScreen(
             uiState = ProfileUiState(posts = previewPosts("acegickmo", "acegickmo")),
             onRefresh = {},
-            onErrorShown = {}
+            onPostsErrorSnackbarFinished = {},
+            onSignOut = {}
         )
     }
 }
@@ -181,7 +187,8 @@ private fun ProfileScreenEmptyPreview() {
         ProfileScreen(
             uiState = ProfileUiState(),
             onRefresh = {},
-            onErrorShown = {}
+            onPostsErrorSnackbarFinished = {},
+            onSignOut = {}
         )
     }
 }
@@ -193,10 +200,11 @@ private fun ProfileScreenErrorPreview() {
         ProfileScreen(
             uiState = ProfileUiState(
                 posts = previewPosts("acegickmo", "acegickmo"),
-                errorMessage = "Couldn’t load posts. Pull down to try again."
+                postsErrorMessage = "Couldn’t load posts. Pull down to try again."
             ),
             onRefresh = {},
-            onErrorShown = {}
+            onPostsErrorSnackbarFinished = {},
+            onSignOut = {}
         )
     }
 }

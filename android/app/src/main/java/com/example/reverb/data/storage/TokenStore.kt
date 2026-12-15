@@ -40,6 +40,17 @@ class TokenStore @Inject constructor(@ApplicationContext context: Context) {
         }
     }
 
+    suspend fun clear() {
+        try {
+            dataStore.edit { preferences ->
+                preferences.remove(ACCESS_TOKEN)
+                preferences.remove(REFRESH_TOKEN)
+            }
+        } catch (_: IOException) {
+            throw DataAccessException()
+        }
+    }
+
     private companion object {
         val ACCESS_TOKEN = stringPreferencesKey("access_token")
         val REFRESH_TOKEN = stringPreferencesKey("refresh_token")

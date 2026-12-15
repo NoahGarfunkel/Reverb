@@ -8,9 +8,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -24,10 +32,34 @@ import com.example.reverb.ui.profile.ProfileRoute
 @Composable
 fun ReverbNavigation() {
     val backStack = rememberNavBackStack(Login)
+    val signOutViewModel: SignOutViewModel = hiltViewModel()
+    val signOutState by signOutViewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
     val currentRoute = backStack.lastOrNull()
     val showBottomBar = currentRoute == Feed || currentRoute == Profile
 
+    LaunchedEffect(signOutState.isSignedOut) {
+        if (signOutState.isSignedOut) {
+            backStack.clear()
+            backStack.add(Login)
+            signOutViewModel.signOutHandled()
+        }
+    }
+
+    LaunchedEffect(signOutState.errorMessage) {
+        val message = signOutState.errorMessage
+        if (message != null) {
+            snackbarHostState.showSnackbar(
+                message = message,
+                withDismissAction = true,
+                duration = SnackbarDuration.Long
+            )
+            signOutViewModel.clearError()
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
@@ -75,7 +107,9 @@ fun ReverbNavigation() {
             ),
             entryProvider = entryProvider {
                 entry<Feed> {
-                    FeedRoute(onCreatePost = { backStack.add(CreatePost) })
+                    FeedRoute(onCreatePost = {
+                        if (backStack.lastOrNull() == Feed) backStack.add(CreatePost)
+                    })
                 }
                 entry<Login> {
                     LoginRoute(onLoginSuccess = {
@@ -84,12 +118,12 @@ fun ReverbNavigation() {
                     })
                 }
                 entry<Profile>{
-                    ProfileRoute()
+                    ProfileRoute(onSignOut = signOutViewModel::signOut)
                 }
                 entry<CreatePost> {
                     CreatePostRoute(
                         onPostCreated = {
-                            backStack.removeLastOrNull()
+                            if (backStack.lastOrNull() == CreatePost) backStack.removeLastOrNull()
                         }
                     )
                 }
