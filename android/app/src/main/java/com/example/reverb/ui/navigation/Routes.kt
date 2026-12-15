@@ -1,4 +1,4 @@
-package com.example.reverb.navigation
+package com.example.reverb.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable

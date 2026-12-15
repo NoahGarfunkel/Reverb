@@ -1,4 +1,4 @@
-package com.example.reverb.navigation
+package com.example.reverb.ui.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -8,17 +8,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -30,36 +23,26 @@ import com.example.reverb.ui.login.LoginRoute
 import com.example.reverb.ui.profile.ProfileRoute
 
 @Composable
-fun ReverbNavigation() {
+fun ReverbNavigation(
+    onSignOut: () -> Unit,
+    isSignedOut: Boolean,
+    onSignOutHandled: () -> Unit,
+    snackbarHost: @Composable () -> Unit
+) {
     val backStack = rememberNavBackStack(Login)
-    val signOutViewModel: SignOutViewModel = hiltViewModel()
-    val signOutState by signOutViewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
     val currentRoute = backStack.lastOrNull()
     val showBottomBar = currentRoute == Feed || currentRoute == Profile
 
-    LaunchedEffect(signOutState.isSignedOut) {
-        if (signOutState.isSignedOut) {
+    LaunchedEffect(isSignedOut) {
+        if (isSignedOut) {
             backStack.clear()
             backStack.add(Login)
-            signOutViewModel.signOutHandled()
-        }
-    }
-
-    LaunchedEffect(signOutState.errorMessage) {
-        val message = signOutState.errorMessage
-        if (message != null) {
-            snackbarHostState.showSnackbar(
-                message = message,
-                withDismissAction = true,
-                duration = SnackbarDuration.Long
-            )
-            signOutViewModel.clearError()
+            onSignOutHandled()
         }
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = snackbarHost,
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
@@ -118,7 +101,7 @@ fun ReverbNavigation() {
                     })
                 }
                 entry<Profile>{
-                    ProfileRoute(onSignOut = signOutViewModel::signOut)
+                    ProfileRoute(onSignOut = onSignOut)
                 }
                 entry<CreatePost> {
                     CreatePostRoute(

@@ -1,4 +1,4 @@
-package com.example.reverb.navigation
+package com.example.reverb.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
