@@ -28,8 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.ui.theme.ReverbTheme
-import com.example.reverb.ui.createpost.CreatePostUiState
-import com.example.reverb.ui.createpost.CreatePostViewModel
 
 @Composable
 fun CreatePostRoute(onPostCreated: () -> Unit) {

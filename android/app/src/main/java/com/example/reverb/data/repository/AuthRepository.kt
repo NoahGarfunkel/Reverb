@@ -32,7 +32,5 @@ class AuthRepository @Inject constructor(
         tokenStore.save(tokens.accessToken, tokens.refreshToken)
     }
 
-    suspend fun signOut() {
-        tokenStore.clear()
-    }
+    suspend fun signOut() = tokenStore.clear()
 }

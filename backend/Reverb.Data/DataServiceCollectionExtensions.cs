@@ -8,12 +8,10 @@ namespace Reverb.Data;
 
 public static class DataServiceCollectionExtensions
 {
-    public static IServiceCollection AddData(this IServiceCollection services, string connectionString)
-    {
-        return services
+    public static IServiceCollection AddData(this IServiceCollection services, string connectionString) =>
+        services
             .AddDbContext<ReverbDbContext>(options =>
                 options.UseNpgsql(connectionString))
             .AddScoped<IPostsRepository, EfPostsRepository>()
             .AddScoped<UserRegistrationService>();
-    }
 }

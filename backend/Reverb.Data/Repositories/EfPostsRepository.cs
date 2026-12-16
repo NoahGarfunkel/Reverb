@@ -34,13 +34,11 @@ public class EfPostsRepository(ReverbDbContext dbContext, ILookupNormalizer norm
             new Post(entity.PostGuid, author.Id, author.UserName!, entity.CreatedAt, entity.Body, entity.LikedByUsers.Count));
     }
 
-    public Task<Post?> GetPostAsync(Guid id, CancellationToken cancellationToken)
-    {
-        return dbContext.Posts
+    public Task<Post?> GetPostAsync(Guid id, CancellationToken cancellationToken) =>
+        dbContext.Posts
             .Where(post => post.PostGuid == id)
             .Select(post => new Post(post.PostGuid, post.Author.Id, post.Author.UserName!, post.CreatedAt, post.Body, post.LikedByUsers.Count))
             .SingleOrDefaultAsync(cancellationToken);
-    }
 
     public Task<IReadOnlyList<Post>> GetPostsAsync(string? username, CancellationToken cancellationToken)
     {

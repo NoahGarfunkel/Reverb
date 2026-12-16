@@ -26,8 +26,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.ui.preview.previewPosts
 import com.example.reverb.ui.theme.ReverbTheme
-import com.example.reverb.ui.feed.FeedUiState
-import com.example.reverb.ui.feed.FeedViewModel
 
 @Composable
 fun FeedRoute(onCreatePost: () -> Unit) {
