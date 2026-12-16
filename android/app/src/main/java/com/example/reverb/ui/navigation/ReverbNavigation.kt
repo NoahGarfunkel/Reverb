@@ -11,63 +11,40 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.reverb.ui.createpost.CreatePostRoute
 import com.example.reverb.ui.feed.FeedRoute
-import com.example.reverb.ui.login.LoginRoute
 import com.example.reverb.ui.profile.ProfileRoute
 
 @Composable
 fun ReverbNavigation(
-    isSignedIn: Boolean,
     onSignOut: () -> Unit,
     snackbarHost: @Composable () -> Unit
 ) {
-    val backStack = rememberNavBackStack(if (isSignedIn) Feed else Login)
+    val backStack = rememberNavBackStack(Feed)
     val currentRoute = backStack.lastOrNull()
     val showBottomBar = currentRoute == Feed || currentRoute == Profile
     Scaffold(
         snackbarHost = snackbarHost,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
-                    NavigationBarItem(
-                        selected = currentRoute == Feed,
-                        onClick = {
-                            backStack.clear()
-                            backStack.add(Feed)
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Default.Home,
-                                contentDescription = "Feed"
-                            )
-                        },
-                        label = {
-                            Text("Feed")
-                        }
-                    )
-                    NavigationBarItem(
-                        selected = currentRoute == Profile,
-                        onClick = {
-                            backStack.clear()
-                            backStack.add(Profile)
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Default.AccountCircle,
-                                contentDescription = "Profile icon"
-                            )
-                        },
-                        label = {
-                            Text("Profile")
-                        }
-                    )
-                }
+                ReverbNavigationBar(
+                    currentRoute = currentRoute,
+                    onFeedClick = {
+                        backStack.clear()
+                        backStack.add(Feed)
+                    },
+                    onProfileClick = {
+                        backStack.clear()
+                        backStack.add(Profile)
+                    }
+                )
             }
         }
     ) { innerPadding ->
@@ -75,7 +52,9 @@ fun ReverbNavigation(
             backStack = backStack,
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator()
+                rememberViewModelStoreNavEntryDecorator(
+                    viewModelStoreOwner = rememberViewModelStoreOwner()
+                )
             ),
             entryProvider = entryProvider {
                 entry<Feed> {
@@ -83,10 +62,7 @@ fun ReverbNavigation(
                         if (backStack.lastOrNull() == Feed) backStack.add(CreatePost)
                     })
                 }
-                entry<Login> {
-                    LoginRoute()
-                }
-                entry<Profile>{
+                entry<Profile> {
                     ProfileRoute(onSignOut = onSignOut)
                 }
                 entry<CreatePost> {
@@ -98,6 +74,38 @@ fun ReverbNavigation(
                 }
             },
             modifier = Modifier.padding(innerPadding)
+        )
+    }
+}
+
+@Composable
+private fun ReverbNavigationBar(
+    currentRoute: NavKey?,
+    onFeedClick: () -> Unit,
+    onProfileClick: () -> Unit
+) {
+    NavigationBar {
+        NavigationBarItem(
+            selected = currentRoute == Feed,
+            onClick = onFeedClick,
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Home,
+                    contentDescription = "Feed"
+                )
+            },
+            label = { Text("Feed") }
+        )
+        NavigationBarItem(
+            selected = currentRoute == Profile,
+            onClick = onProfileClick,
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.AccountCircle,
+                    contentDescription = "Profile icon"
+                )
+            },
+            label = { Text("Profile") }
         )
     }
 }

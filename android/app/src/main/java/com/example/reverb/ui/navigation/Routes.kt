@@ -7,9 +7,6 @@ import kotlinx.serialization.Serializable
 data object Feed : NavKey
 
 @Serializable
-data object Login : NavKey
-
-@Serializable
 data object Profile : NavKey
 
 @Serializable

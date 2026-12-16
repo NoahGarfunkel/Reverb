@@ -26,13 +26,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import com.example.reverb.ui.theme.ReverbTheme
 import com.example.reverb.ui.login.LoginUiState
 import com.example.reverb.ui.login.LoginViewModel
 
 @Composable
-fun LoginRoute() {
-    val viewModel: LoginViewModel = hiltViewModel()
+fun Login() {
+    val viewModel: LoginViewModel = hiltViewModel(
+        viewModelStoreOwner = rememberViewModelStoreOwner()
+    )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LoginScreen(
