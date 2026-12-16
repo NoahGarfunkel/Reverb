@@ -19,7 +19,6 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,13 +31,9 @@ import com.example.reverb.ui.login.LoginUiState
 import com.example.reverb.ui.login.LoginViewModel
 
 @Composable
-fun LoginRoute(onLoginSuccess: () -> Unit) {
+fun LoginRoute() {
     val viewModel: LoginViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(uiState.isLoggedIn) {
-        if (uiState.isLoggedIn) onLoginSuccess()
-    }
 
     LoginScreen(
         username = viewModel.username,

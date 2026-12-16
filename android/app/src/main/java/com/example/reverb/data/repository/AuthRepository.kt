@@ -12,12 +12,15 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
 
 @Singleton
 class AuthRepository @Inject constructor(
     private val client: HttpClient,
     private val tokenStore: TokenStore
 ) {
+    val isSignedIn: Flow<Boolean> = tokenStore.hasAccessToken
+
     suspend fun login(username: String, password: String) {
         val tokens = networkRequest {
             client.post("auth/login") {

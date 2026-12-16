@@ -10,7 +10,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -24,23 +23,13 @@ import com.example.reverb.ui.profile.ProfileRoute
 
 @Composable
 fun ReverbNavigation(
+    isSignedIn: Boolean,
     onSignOut: () -> Unit,
-    isSignedOut: Boolean,
-    onSignOutHandled: () -> Unit,
     snackbarHost: @Composable () -> Unit
 ) {
-    val backStack = rememberNavBackStack(Login)
+    val backStack = rememberNavBackStack(if (isSignedIn) Feed else Login)
     val currentRoute = backStack.lastOrNull()
     val showBottomBar = currentRoute == Feed || currentRoute == Profile
-
-    LaunchedEffect(isSignedOut) {
-        if (isSignedOut) {
-            backStack.clear()
-            backStack.add(Login)
-            onSignOutHandled()
-        }
-    }
-
     Scaffold(
         snackbarHost = snackbarHost,
         bottomBar = {
@@ -95,10 +84,7 @@ fun ReverbNavigation(
                     })
                 }
                 entry<Login> {
-                    LoginRoute(onLoginSuccess = {
-                        backStack.clear()
-                        backStack.add(Feed)
-                    })
+                    LoginRoute()
                 }
                 entry<Profile>{
                     ProfileRoute(onSignOut = onSignOut)

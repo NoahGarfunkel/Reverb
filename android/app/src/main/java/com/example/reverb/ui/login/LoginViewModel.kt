@@ -16,8 +16,7 @@ import javax.inject.Inject
 
 data class LoginUiState(
     val isLoading: Boolean = false,
-    val errorMessage: String? = null,
-    val isLoggedIn: Boolean = false
+    val errorMessage: String? = null
 )
 
 @HiltViewModel
@@ -38,7 +37,6 @@ class LoginViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
                 repository.login(username.text.toString(), password.text.toString())
-                _uiState.update { it.copy(isLoggedIn = true) }
             } catch (exception: DataAccessException) {
                 val errorMessage = when (exception.failure) {
                     DataAccessFailure.Connectivity ->

@@ -12,36 +12,49 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class SignOutUiState(
+sealed interface SessionStatus {
+    data object Loading : SessionStatus
+    data object Error : SessionStatus
+    data class Resolved(val isSignedIn: Boolean) : SessionStatus
+}
+
+data class SessionUiState(
+    val sessionStatus: SessionStatus = SessionStatus.Loading,
     val isSigningOut: Boolean = false,
-    val isSignedOut: Boolean = false,
     val errorMessage: String? = null
 )
 
 @HiltViewModel
-class SignOutViewModel @Inject constructor(
+class SessionViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(SignOutUiState())
-    val uiState: StateFlow<SignOutUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(SessionUiState())
+    val uiState: StateFlow<SessionUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            try {
+                authRepository.isSignedIn.collect { isSignedIn ->
+                    _uiState.update { it.copy(sessionStatus = SessionStatus.Resolved(isSignedIn)) }
+                }
+            } catch (_: DataAccessException) {
+                _uiState.update { it.copy(sessionStatus = SessionStatus.Error) }
+            }
+        }
+    }
 
     fun signOut() {
         viewModelScope.launch {
-            if (_uiState.value.isSigningOut || _uiState.value.isSignedOut) return@launch
+            if (_uiState.value.isSigningOut) return@launch
             _uiState.update { it.copy(isSigningOut = true, errorMessage = null) }
             try {
                 authRepository.signOut()
-                _uiState.update { it.copy(isSignedOut = true) }
             } catch (_: DataAccessException) {
                 _uiState.update { it.copy(errorMessage = "Couldn’t sign out. Please try again.") }
             } finally {
                 _uiState.update { it.copy(isSigningOut = false) }
             }
         }
-    }
-
-    fun signOutHandled() {
-        _uiState.update { it.copy(isSignedOut = false) }
     }
 
     fun clearError() {
