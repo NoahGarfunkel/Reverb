@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -14,32 +13,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.ui.login.Login
 import com.example.reverb.ui.navigation.ReverbNavigation
 
 private const val SIGNED_IN_CONTENT_KEY = "signedInContent"
 
 @Composable
-fun ReverbApp() {
-    val sessionViewModel: SessionViewModel = hiltViewModel()
-    val sessionUiState by sessionViewModel.uiState.collectAsStateWithLifecycle()
-
-    ReverbAppContent(
-        sessionUiState = sessionUiState,
-        onSignOut = sessionViewModel::signOut,
-        onErrorSnackbarFinished = sessionViewModel::clearError
-    )
-}
-
-@Composable
-private fun ReverbAppContent(
+fun ReverbApp(
     sessionUiState: SessionUiState,
     onSignOut: () -> Unit,
     onErrorSnackbarFinished: () -> Unit
@@ -60,15 +44,7 @@ private fun ReverbAppContent(
     }
 
     when (sessionUiState.sessionStatus) {
-        SessionStatus.Loading -> {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                CircularProgressIndicator()
-            }
-        }
+        SessionStatus.Loading -> Unit
         SessionStatus.Error -> {
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
                 Column(
