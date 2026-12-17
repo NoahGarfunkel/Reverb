@@ -22,7 +22,10 @@ fun ReverbNavigation(
             ProfileRoute(onSignOut = onSignOut)
         }
         entry<CreatePost> {
-            CreatePostRoute(onPostCreated = navigator::closeCreatePost)
+            CreatePostRoute(
+                onBack = navigator::goBack,
+                onPostCreated = navigator::closeCreatePost
+            )
         }
     }
     val entries = navigationState.toDecoratedEntries(entryProvider)
