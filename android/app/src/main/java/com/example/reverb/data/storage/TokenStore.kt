@@ -5,13 +5,14 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.reverb.data.DataAccessException
+import com.example.reverb.data.model.TokenPair
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.io.IOException
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -39,13 +40,58 @@ class TokenStore @Inject constructor(@ApplicationContext context: Context) {
         }
     }
 
-    suspend fun getAccessToken(): String {
-        val accessToken = try {
-            dataStore.data.first()[ACCESS_TOKEN]
+    suspend fun getTokens(): TokenPair? {
+        val preferences = try {
+            dataStore.data.first()
         } catch (_: IOException) {
             throw DataAccessException()
         }
-        return accessToken ?: throw DataAccessException()
+
+        val accessToken = preferences[ACCESS_TOKEN]
+        val refreshToken = preferences[REFRESH_TOKEN]
+
+        if (accessToken == null && refreshToken == null) return null
+
+        return TokenPair(
+            accessToken ?: throw DataAccessException(),
+            refreshToken ?: throw DataAccessException()
+        )
+    }
+
+    suspend fun clearIfTokensMatch(expectedTokens: TokenPair): Boolean {
+        var updated = false
+        try {
+            dataStore.edit { preferences ->
+                if (preferences[ACCESS_TOKEN] == expectedTokens.accessToken &&
+                    preferences[REFRESH_TOKEN] == expectedTokens.refreshToken
+                ) {
+                    preferences.remove(ACCESS_TOKEN)
+                    preferences.remove(REFRESH_TOKEN)
+                    updated = true
+                }
+            }
+        } catch (_: IOException) {
+            throw DataAccessException()
+        }
+        return updated
+    }
+
+    suspend fun saveIfTokensMatch(expectedTokens: TokenPair, newTokens: TokenPair): Boolean {
+        var updated = false
+        try {
+            dataStore.edit { preferences ->
+                if (preferences[ACCESS_TOKEN] == expectedTokens.accessToken &&
+                    preferences[REFRESH_TOKEN] == expectedTokens.refreshToken
+                ) {
+                    preferences[ACCESS_TOKEN] = newTokens.accessToken
+                    preferences[REFRESH_TOKEN] = newTokens.refreshToken
+                    updated = true
+                }
+            }
+        } catch (_: IOException) {
+            throw DataAccessException()
+        }
+        return updated
     }
 
     suspend fun clear() {

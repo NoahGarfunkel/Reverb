@@ -9,6 +9,11 @@ data class LoginRequest(
 )
 
 @Serializable
+data class RefreshTokenRequest(
+    val refreshToken: String
+)
+
+@Serializable
 data class AccessTokenResponse(
     val tokenType: String,
     val accessToken: String,

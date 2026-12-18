@@ -3,10 +3,8 @@ package com.example.reverb.data.repository
 import com.example.reverb.data.model.CreatePostRequest
 import com.example.reverb.data.model.Post
 import com.example.reverb.data.network.networkRequest
-import com.example.reverb.data.storage.TokenStore
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -21,8 +19,7 @@ import javax.inject.Singleton
 
 @Singleton
 class PostRepository @Inject constructor(
-    private val client: HttpClient,
-    private val tokenStore: TokenStore
+    private val client: HttpClient
 ) {
     private val _feed = MutableStateFlow<List<Post>>(emptyList())
     val feed = _feed.asStateFlow()
@@ -34,25 +31,18 @@ class PostRepository @Inject constructor(
             }.body()
         }
 
-    suspend fun getAuthenticatedUserPosts(): List<Post> {
-        val accessToken = tokenStore.getAccessToken()
-        return networkRequest {
-            client.get("posts/me") {
-                bearerAuth(accessToken)
-            }.body()
+    suspend fun getAuthenticatedUserPosts(): List<Post> =
+        networkRequest {
+            client.get("posts/me").body()
         }
-    }
 
     suspend fun refreshFeed() {
         _feed.value = getPosts()
     }
 
     suspend fun createPost(body: String): Post {
-        val accessToken = tokenStore.getAccessToken()
-
         val post = networkRequest {
             client.post("posts") {
-                bearerAuth(accessToken)
                 contentType(ContentType.Application.Json)
                 setBody(CreatePostRequest(body))
             }.body<Post>()
