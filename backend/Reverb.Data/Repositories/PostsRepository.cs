@@ -5,7 +5,7 @@ using Reverb.Data.Models;
 
 namespace Reverb.Data.Repositories;
 
-public class EfPostsRepository(ReverbDbContext dbContext, ILookupNormalizer normalizer) : IPostsRepository
+public class PostsRepository(ReverbDbContext dbContext, ILookupNormalizer normalizer) : IPostsRepository
 {
     public async Task<CreatePostResult> CreatePostAsync(
         Guid authorId,

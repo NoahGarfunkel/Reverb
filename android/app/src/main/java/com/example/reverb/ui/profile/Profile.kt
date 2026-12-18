@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.data.model.Post
+import com.example.reverb.data.model.Profile
 import com.example.reverb.ui.preview.previewPosts
 import com.example.reverb.ui.theme.ReverbTheme
 
@@ -51,8 +52,8 @@ fun ProfileRoute(onSignOut: () -> Unit) {
 
     ProfileScreen(
         uiState = uiState,
-        onRefresh = viewModel::loadPosts,
-        onPostsErrorSnackbarFinished = viewModel::clearPostsError,
+        onRefresh = viewModel::loadProfile,
+        onErrorSnackbarFinished = viewModel::clearError,
         onSignOut = onSignOut
     )
 }
@@ -61,20 +62,21 @@ fun ProfileRoute(onSignOut: () -> Unit) {
 private fun ProfileScreen(
     uiState: ProfileUiState,
     onRefresh: () -> Unit,
-    onPostsErrorSnackbarFinished: () -> Unit,
+    onErrorSnackbarFinished: () -> Unit,
     onSignOut: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val profile = uiState.profile
 
-    LaunchedEffect(uiState.postsErrorMessage) {
-        val message = uiState.postsErrorMessage
+    LaunchedEffect(uiState.errorMessage) {
+        val message = uiState.errorMessage
         if (message != null) {
             snackbarHostState.showSnackbar(
                 message = message,
                 withDismissAction = true,
                 duration = SnackbarDuration.Long
             )
-            onPostsErrorSnackbarFinished()
+            onErrorSnackbarFinished()
         }
     }
 
@@ -108,11 +110,15 @@ private fun ProfileScreen(
                             modifier = Modifier.size(64.dp)
                         )
                         Text("Noah Garfunkel", style = MaterialTheme.typography.titleLarge)
-                        Text("@acegickmo", style = MaterialTheme.typography.bodyMedium)
+                        if (profile != null) {
+                            Text("@${profile.username}", style = MaterialTheme.typography.bodyMedium)
+                        }
                         Text("I loooooove making Kotlin app, it's so fun and wacky and I am learning so much omg thank you copilot haha")
                         HorizontalDivider()
                         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                            Text("9999 posts")
+                            if (profile != null) {
+                                Text("${profile.postCount} posts")
+                            }
                             Text("9999 followers")
                             Text("9999 following")
                         }
@@ -172,9 +178,12 @@ private fun ProfilePost(post: Post) {
 private fun ProfileScreenPreview() {
     ReverbTheme {
         ProfileScreen(
-            uiState = ProfileUiState(posts = previewPosts("acegickmo", "acegickmo")),
+            uiState = ProfileUiState(
+                profile = Profile("acegickmo", 2),
+                posts = previewPosts("acegickmo", "acegickmo")
+            ),
             onRefresh = {},
-            onPostsErrorSnackbarFinished = {},
+            onErrorSnackbarFinished = {},
             onSignOut = {}
         )
     }
@@ -185,9 +194,9 @@ private fun ProfileScreenPreview() {
 private fun ProfileScreenEmptyPreview() {
     ReverbTheme {
         ProfileScreen(
-            uiState = ProfileUiState(),
+            uiState = ProfileUiState(profile = Profile("acegickmo", 0)),
             onRefresh = {},
-            onPostsErrorSnackbarFinished = {},
+            onErrorSnackbarFinished = {},
             onSignOut = {}
         )
     }
@@ -200,10 +209,11 @@ private fun ProfileScreenErrorPreview() {
         ProfileScreen(
             uiState = ProfileUiState(
                 posts = previewPosts("acegickmo", "acegickmo"),
-                postsErrorMessage = "Couldn’t load posts. Pull down to try again."
+                profile = Profile("acegickmo", 2),
+                errorMessage = "We couldn’t load your posts. Pull down to try again."
             ),
             onRefresh = {},
-            onPostsErrorSnackbarFinished = {},
+            onErrorSnackbarFinished = {},
             onSignOut = {}
         )
     }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Reverb.Business.Posts;
+using Reverb.Business.Profiles;
 using Reverb.Data.Identity;
 using Reverb.Data.Repositories;
 
@@ -12,6 +13,7 @@ public static class DataServiceCollectionExtensions
         services
             .AddDbContext<ReverbDbContext>(options =>
                 options.UseNpgsql(connectionString))
-            .AddScoped<IPostsRepository, EfPostsRepository>()
+            .AddScoped<IPostsRepository, PostsRepository>()
+            .AddScoped<IProfilesRepository, ProfilesRepository>()
             .AddScoped<UserRegistrationService>();
 }

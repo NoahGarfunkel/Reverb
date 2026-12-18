@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Reverb.Api.Auth;
 using Reverb.Api.Posts;
+using Reverb.Api.Profiles;
 using Reverb.Data;
 using Reverb.Data.Models;
 
@@ -50,5 +51,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapAuthEndpoints();
 app.MapPostEndpoints();
+app.MapProfileEndpoints();
 
 app.Run();
