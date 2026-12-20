@@ -12,15 +12,15 @@ using Reverb.Data;
 namespace Reverb.Data.Migrations;
 
 [DbContext(typeof(ReverbDbContext))]
-[Migration("20261201034742_InitialCreate")]
-partial class _20261201034742_InitialCreate
+[Migration("20261218225334_InitialCreate")]
+partial class _20261218225334_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -135,6 +135,24 @@ partial class _20261201034742_InitialCreate
                     .IsUnique();
 
                 b.ToTable("Posts");
+            });
+
+        modelBuilder.Entity("Reverb.Data.Models.ProfileEntity", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Bio")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("UserId");
+
+                b.ToTable("Profiles");
             });
 
         modelBuilder.Entity("Reverb.Data.Models.UserEntity", b =>
@@ -253,6 +271,17 @@ partial class _20261201034742_InitialCreate
                     .IsRequired();
 
                 b.Navigation("Author");
+            });
+
+        modelBuilder.Entity("Reverb.Data.Models.ProfileEntity", b =>
+            {
+                b.HasOne("Reverb.Data.Models.UserEntity", "User")
+                    .WithOne()
+                    .HasForeignKey("Reverb.Data.Models.ProfileEntity", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
             });
 #pragma warning restore 612, 618
     }

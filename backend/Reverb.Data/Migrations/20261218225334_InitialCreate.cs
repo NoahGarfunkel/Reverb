@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Reverb.Data.Migrations;
 
 /// <inheritdoc />
-public partial class _20261201034742_InitialCreate : Migration
+public partial class _20261218225334_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -121,6 +121,25 @@ public partial class _20261201034742_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "Profiles",
+            columns: table => new
+            {
+                UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                DisplayName = table.Column<string>(type: "text", nullable: false),
+                Bio = table.Column<string>(type: "text", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Profiles", x => x.UserId);
+                table.ForeignKey(
+                    name: "FK_Profiles_AspNetUsers_UserId",
+                    column: x => x.UserId,
+                    principalTable: "AspNetUsers",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "PostLikes",
             columns: table => new
             {
@@ -131,15 +150,15 @@ public partial class _20261201034742_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_PostLikes", x => new { x.PostId, x.UserId });
                 table.ForeignKey(
-                    name: "FK_PostLikes_Posts_PostId",
-                    column: x => x.PostId,
-                    principalTable: "Posts",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-                table.ForeignKey(
                     name: "FK_PostLikes_AspNetUsers_UserId",
                     column: x => x.UserId,
                     principalTable: "AspNetUsers",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_PostLikes_Posts_PostId",
+                    column: x => x.PostId,
+                    principalTable: "Posts",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -155,6 +174,17 @@ public partial class _20261201034742_InitialCreate : Migration
             column: "UserId");
 
         migrationBuilder.CreateIndex(
+            name: "EmailIndex",
+            table: "AspNetUsers",
+            column: "NormalizedEmail");
+
+        migrationBuilder.CreateIndex(
+            name: "UserNameIndex",
+            table: "AspNetUsers",
+            column: "NormalizedUserName",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_PostLikes_UserId",
             table: "PostLikes",
             column: "UserId");
@@ -168,17 +198,6 @@ public partial class _20261201034742_InitialCreate : Migration
             name: "IX_Posts_PostGuid",
             table: "Posts",
             column: "PostGuid",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "EmailIndex",
-            table: "AspNetUsers",
-            column: "NormalizedEmail");
-
-        migrationBuilder.CreateIndex(
-            name: "UserNameIndex",
-            table: "AspNetUsers",
-            column: "NormalizedUserName",
             unique: true);
     }
 
@@ -196,6 +215,9 @@ public partial class _20261201034742_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "PostLikes");
+
+        migrationBuilder.DropTable(
+            name: "Profiles");
 
         migrationBuilder.DropTable(
             name: "Posts");

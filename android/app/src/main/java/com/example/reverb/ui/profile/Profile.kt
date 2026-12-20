@@ -179,7 +179,7 @@ private fun ProfileScreenPreview() {
     ReverbTheme {
         ProfileScreen(
             uiState = ProfileUiState(
-                profile = Profile("acegickmo", 2),
+                profile = Profile("acegickmo", 2, "Ace", "Hello!"),
                 posts = previewPosts("acegickmo", "acegickmo")
             ),
             onRefresh = {},
@@ -194,7 +194,7 @@ private fun ProfileScreenPreview() {
 private fun ProfileScreenEmptyPreview() {
     ReverbTheme {
         ProfileScreen(
-            uiState = ProfileUiState(profile = Profile("acegickmo", 0)),
+            uiState = ProfileUiState(profile = Profile("acegickmo", 0, "acegickmo", "")),
             onRefresh = {},
             onErrorSnackbarFinished = {},
             onSignOut = {}
@@ -209,7 +209,7 @@ private fun ProfileScreenErrorPreview() {
         ProfileScreen(
             uiState = ProfileUiState(
                 posts = previewPosts("acegickmo", "acegickmo"),
-                profile = Profile("acegickmo", 2),
+                profile = Profile("acegickmo", 2, "Ace", "Hello!"),
                 errorMessage = "We couldn’t load your posts. Pull down to try again."
             ),
             onRefresh = {},

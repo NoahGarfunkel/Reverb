@@ -16,13 +16,13 @@ partial class ReverbDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201034742_InitialCreate";
+    public override string LastMigrationId => "20261218225334_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -137,6 +137,24 @@ partial class ReverbDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Posts");
+            });
+
+        modelBuilder.Entity("Reverb.Data.Models.ProfileEntity", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Bio")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("UserId");
+
+                b.ToTable("Profiles");
             });
 
         modelBuilder.Entity("Reverb.Data.Models.UserEntity", b =>
@@ -255,6 +273,17 @@ partial class ReverbDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Author");
+            });
+
+        modelBuilder.Entity("Reverb.Data.Models.ProfileEntity", b =>
+            {
+                b.HasOne("Reverb.Data.Models.UserEntity", "User")
+                    .WithOne()
+                    .HasForeignKey("Reverb.Data.Models.ProfileEntity", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
             });
 #pragma warning restore 612, 618
     }

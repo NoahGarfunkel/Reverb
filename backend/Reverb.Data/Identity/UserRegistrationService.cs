@@ -12,7 +12,12 @@ public class UserRegistrationService(UserManager<UserEntity> userManager)
         var user = new UserEntity
         {
             Id = Guid.CreateVersion7(),
-            UserName = username
+            UserName = username,
+            Profile = new ProfileEntity
+            {
+                DisplayName = username,
+                Bio = string.Empty
+            }
         };
 
         try

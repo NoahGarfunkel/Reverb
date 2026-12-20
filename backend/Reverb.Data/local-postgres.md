@@ -34,8 +34,3 @@
    ```shell
    dotnet ef database update --project Reverb.Data --startup-project Reverb.Api
    ```
-
-   EF's migration command also adds sample users, posts, and likes when there
-   are no users. It does not restore deleted samples while any users remain.
-   An externally executed migration SQL script does not run this seeding; use
-   the EF command or a migration bundle to include it.
