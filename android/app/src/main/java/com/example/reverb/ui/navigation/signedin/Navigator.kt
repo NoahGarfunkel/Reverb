@@ -1,8 +1,8 @@
-package com.example.reverb.ui.navigation
+package com.example.reverb.ui.navigation.signedin
 
 import androidx.navigation3.runtime.NavKey
 
-internal class ReverbNavigator(private val state: ReverbNavigationState) {
+internal class Navigator(private val state: NavigationState) {
     fun selectTopLevelRoute(route: NavKey) {
         require(route == Feed || route == Profile) { "Unknown top-level route: $route" }
         state.topLevelRoute = route

@@ -1,4 +1,4 @@
-package com.example.reverb.ui.navigation
+package com.example.reverb.ui.navigation.signedin
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -17,7 +17,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.serialization.NavKeySerializer
 
-internal class ReverbNavigationState(
+internal class NavigationState(
     val feedBackStack: NavBackStack<NavKey>,
     val profileBackStack: NavBackStack<NavKey>,
     topLevelRoute: MutableState<NavKey>
@@ -62,13 +62,13 @@ internal class ReverbNavigationState(
 }
 
 @Composable
-internal fun rememberReverbNavigationState(): ReverbNavigationState {
+internal fun rememberNavigationState(): NavigationState {
     val feedBackStack = rememberNavBackStack(Feed)
     val profileBackStack = rememberNavBackStack(Profile)
     val topLevelRoute = rememberSerializable(stateSerializer = NavKeySerializer()) {
         mutableStateOf<NavKey>(Feed)
     }
     return remember(feedBackStack, profileBackStack, topLevelRoute) {
-        ReverbNavigationState(feedBackStack, profileBackStack, topLevelRoute)
+        NavigationState(feedBackStack, profileBackStack, topLevelRoute)
     }
 }

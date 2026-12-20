@@ -1,23 +1,21 @@
-package com.example.reverb.ui.login
+package com.example.reverb.ui.auth.signin
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,30 +24,33 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
+import com.example.reverb.ui.components.ErrorMessage
+import com.example.reverb.ui.components.SubmitButton
 import com.example.reverb.ui.theme.ReverbTheme
 
 @Composable
-fun Login() {
-    val viewModel: LoginViewModel = hiltViewModel(
-        viewModelStoreOwner = rememberViewModelStoreOwner()
-    )
+internal fun SignInRoute(onOpenSignUp: () -> Unit) {
+    val viewModel: SignInViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LoginScreen(
+    SignInScreen(
         username = viewModel.username,
         password = viewModel.password,
         uiState = uiState,
-        onLogin = viewModel::login
+        onSignIn = viewModel::signIn,
+        onOpenSignUp = {
+            if (!viewModel.uiState.value.isLoading) onOpenSignUp()
+        }
     )
 }
 
 @Composable
-private fun LoginScreen(
+private fun SignInScreen(
     username: TextFieldState,
     password: TextFieldState,
-    uiState: LoginUiState,
-    onLogin: () -> Unit
+    uiState: SignInUiState,
+    onSignIn: () -> Unit,
+    onOpenSignUp: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxSize().safeDrawingPadding()
@@ -57,78 +58,72 @@ private fun LoginScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            "Sign in to Reverb",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Text("Sign in to Reverb", style = MaterialTheme.typography.headlineMedium)
         OutlinedTextField(
             state = username,
             label = { Text("Username") },
+            enabled = !uiState.isLoading,
             lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
         )
         OutlinedSecureTextField(
             state = password,
             label = { Text("Password") },
+            enabled = !uiState.isLoading,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
         )
-        if (uiState.errorMessage != null) {
-            Text(
-                text = uiState.errorMessage,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-            )
-        }
-        Button(
-            onClick = onLogin,
-            enabled = !uiState.isLoading && username.text.isNotBlank() && password.text.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-        ) {
-            if (uiState.isLoading) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else {
-                Text("Sign in")
-            }
+        ErrorMessage(uiState.errorMessage, modifier = Modifier.padding(top = 8.dp))
+        SubmitButton(
+            label = "Sign in",
+            isLoading = uiState.isLoading,
+            enabled = username.text.isNotBlank() && password.text.isNotBlank(),
+            onClick = onSignIn,
+            modifier = Modifier.padding(top = 16.dp)
+        )
+        TextButton(onClick = onOpenSignUp, enabled = !uiState.isLoading) {
+            Text("Need an account? Sign up")
         }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun LoginScreenPreview() {
+private fun SignInScreenPreview() {
     ReverbTheme {
-        LoginScreen(
+        SignInScreen(
             username = rememberTextFieldState(),
             password = rememberTextFieldState(),
-            uiState = LoginUiState(),
-            onLogin = {}
+            uiState = SignInUiState(),
+            onSignIn = {},
+            onOpenSignUp = {}
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun LoginScreenLoadingPreview() {
+private fun SignInScreenLoadingPreview() {
     ReverbTheme {
-        LoginScreen(
+        SignInScreen(
             username = rememberTextFieldState("noah"),
             password = rememberTextFieldState("secret"),
-            uiState = LoginUiState(isLoading = true),
-            onLogin = {}
+            uiState = SignInUiState(isLoading = true),
+            onSignIn = {},
+            onOpenSignUp = {}
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun LoginScreenErrorPreview() {
+private fun SignInScreenErrorPreview() {
     ReverbTheme {
-        LoginScreen(
+        SignInScreen(
             username = rememberTextFieldState("noah"),
             password = rememberTextFieldState("secret"),
-            uiState = LoginUiState(errorMessage = "Couldn’t sign in. Please try again."),
-            onLogin = {}
+            uiState = SignInUiState(errorMessage = "Couldn’t sign in. Please try again."),
+            onSignIn = {},
+            onOpenSignUp = {}
         )
     }
 }

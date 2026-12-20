@@ -3,6 +3,12 @@ package com.example.reverb.data.model
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class RegistrationRequest(
+    val username: String,
+    val password: String
+)
+
+@Serializable
 data class LoginRequest(
     val username: String,
     val password: String

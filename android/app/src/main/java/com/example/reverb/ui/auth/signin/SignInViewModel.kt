@@ -1,10 +1,11 @@
-package com.example.reverb.ui.login
+package com.example.reverb.ui.auth.signin
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.DataAccessFailure
+import com.example.reverb.data.InvalidCredentialsException
 import com.example.reverb.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,29 +15,31 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class LoginUiState(
+data class SignInUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )
 
 @HiltViewModel
-class LoginViewModel @Inject constructor(
+class SignInViewModel @Inject constructor(
     private val repository: AuthRepository
 ) : ViewModel() {
     val username = TextFieldState()
     val password = TextFieldState()
 
-    private val _uiState = MutableStateFlow(LoginUiState())
-    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(SignInUiState())
+    val uiState: StateFlow<SignInUiState> = _uiState.asStateFlow()
 
-    fun login() {
+    fun signIn() {
         viewModelScope.launch {
             if (_uiState.value.isLoading) return@launch
-
             try {
-                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-
+                _uiState.update { SignInUiState(isLoading = true) }
                 repository.login(username.text.toString(), password.text.toString())
+            } catch (_: InvalidCredentialsException) {
+                _uiState.update {
+                    it.copy(errorMessage = "Incorrect username or password. Please try again.")
+                }
             } catch (exception: DataAccessException) {
                 val errorMessage = when (exception.failure) {
                     DataAccessFailure.Connectivity ->

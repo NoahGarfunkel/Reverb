@@ -1,4 +1,4 @@
-package com.example.reverb.ui.navigation
+package com.example.reverb.ui.navigation.signedin
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -16,20 +16,22 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 
 @Composable
-internal fun ReverbNavigationLayout(
+internal fun NavigationLayout(
     entries: List<NavEntry<NavKey>>,
     selectedDestination: NavKey,
     showBottomBar: Boolean,
     onFeedClick: () -> Unit,
     onProfileClick: () -> Unit,
     onBack: () -> Unit,
-    snackbarHost: @Composable () -> Unit
+    snackbarHost: @Composable () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Scaffold(
+        modifier = modifier,
         snackbarHost = snackbarHost,
         bottomBar = {
             if (showBottomBar) {
-                ReverbNavigationBar(
+                NavigationBottomBar(
                     selectedDestination = selectedDestination,
                     onFeedClick = onFeedClick,
                     onProfileClick = onProfileClick
@@ -46,7 +48,7 @@ internal fun ReverbNavigationLayout(
 }
 
 @Composable
-private fun ReverbNavigationBar(
+private fun NavigationBottomBar(
     selectedDestination: NavKey,
     onFeedClick: () -> Unit,
     onProfileClick: () -> Unit

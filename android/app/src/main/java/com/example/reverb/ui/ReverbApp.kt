@@ -1,7 +1,6 @@
 package com.example.reverb.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -17,8 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.example.reverb.ui.login.Login
-import com.example.reverb.ui.navigation.ReverbNavigation
+import com.example.reverb.ui.navigation.signedin.SignedInNavigation
+import com.example.reverb.ui.navigation.signedout.SignedOutNavigation
 
 private const val SIGNED_IN_CONTENT_KEY = "signedInContent"
 
@@ -58,7 +57,7 @@ fun ReverbApp(
         }
         SessionStatus.SignedIn -> {
             signedInContentStateHolder.SaveableStateProvider(SIGNED_IN_CONTENT_KEY) {
-                ReverbNavigation(
+                SignedInNavigation(
                     onSignOut = onSignOut,
                     snackbarHost = { SnackbarHost(snackbarHostState) }
                 )
@@ -68,9 +67,7 @@ fun ReverbApp(
             SideEffect { signedInContentStateHolder.removeState(SIGNED_IN_CONTENT_KEY) }
 
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
-                Box(Modifier.padding(padding)) {
-                    Login()
-                }
+                SignedOutNavigation(modifier = Modifier.padding(padding))
             }
         }
     }

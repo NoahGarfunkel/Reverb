@@ -38,12 +38,12 @@ class CreatePostViewModel @Inject constructor(
                 repository.createPost(body.text.toString())
                 _uiState.update { it.copy(postCreated = true) }
             } catch (exception: DataAccessException) {
-                val message = when (exception.failure) {
+                val errorMessage = when (exception.failure) {
                     DataAccessFailure.Connectivity ->
                         "We couldn’t reach Reverb. Check your connection and try again."
                     DataAccessFailure.General -> "We couldn’t create your post. Please try again."
                 }
-                _uiState.update { it.copy(errorMessage = message) }
+                _uiState.update { it.copy(errorMessage = errorMessage) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }

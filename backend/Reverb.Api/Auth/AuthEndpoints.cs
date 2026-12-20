@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Authentication.BearerToken;
-using Microsoft.AspNetCore.Identity;
 using Reverb.Data.Identity;
 
 namespace Reverb.Api.Auth;
@@ -11,8 +10,9 @@ public static class AuthEndpoints
         var group = endpoints.MapGroup("/auth").WithTags("Auth");
 
         group.MapPost("/register", Register)
-            .Produces<RegistrationResponse>()
-            .Produces<HttpValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/json", "application/problem+json");
+            .Produces<AccessTokenResponse>()
+            .Produces<HttpValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/json", "application/problem+json")
+            .Produces(StatusCodes.Status401Unauthorized);
 
         group.MapPost("/login", Login)
             .Produces<AccessTokenResponse>()
@@ -27,39 +27,29 @@ public static class AuthEndpoints
 
     private static async Task<IResult> Register(
         CredentialsRequest request,
-        UserRegistrationService registrationService)
+        UserRegistrationService registrationService,
+        IdentityAuthService authService)
     {
-        var result = await registrationService.RegisterAsync(request.Username, request.Password);
-        if (!result.IdentityResult.Succeeded)
+        var registerResult = await registrationService.RegisterAsync(request.Username, request.Password);
+        if (!registerResult.IdentityResult.Succeeded)
         {
-            var errors = new Dictionary<string, List<string>>();
-            foreach (var error in result.IdentityResult.Errors)
-            {
-                var key = error.Code switch
-                {
-                    nameof(IdentityErrorDescriber.DuplicateUserName) or
-                    nameof(IdentityErrorDescriber.InvalidUserName) => nameof(request.Username),
-                    var code when code.StartsWith("Password", StringComparison.Ordinal) => nameof(request.Password),
-                    _ => error.Code
-                };
-                if (!errors.TryGetValue(key, out var messages))
-                {
-                    messages = [];
-                    errors.Add(key, messages);
-                }
-                messages.Add(error.Description);
-            }
+            var errors = registerResult.IdentityResult.Errors
+                .GroupBy(error => error.Code)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.Select(error => error.Description).ToArray());
 
-            return TypedResults.ValidationProblem(errors.ToDictionary(entry => entry.Key, entry => entry.Value.ToArray()));
+            return TypedResults.ValidationProblem(errors);
         }
 
-        return TypedResults.Ok(new RegistrationResponse(result.UserId, result.Username));
+        var loginResult = await authService.LoginAsync(request.Username, request.Password);
+        return loginResult.Succeeded ? TypedResults.Empty : TypedResults.Unauthorized();
     }
 
     private static async Task<IResult> Login(CredentialsRequest request, IdentityAuthService authService)
     {
-        var result = await authService.LoginAsync(request.Username, request.Password);
-        return result.Succeeded ? TypedResults.Empty : TypedResults.Unauthorized();
+        var loginResult = await authService.LoginAsync(request.Username, request.Password);
+        return loginResult.Succeeded ? TypedResults.Empty : TypedResults.Unauthorized();
     }
 
     private static async Task<IResult> Refresh(RefreshTokenRequest request, IdentityAuthService authService)

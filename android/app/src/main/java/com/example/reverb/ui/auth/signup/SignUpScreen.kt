@@ -1,0 +1,151 @@
+package com.example.reverb.ui.auth.signup
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.reverb.ui.components.BackHeader
+import com.example.reverb.ui.components.ErrorMessage
+import com.example.reverb.ui.components.SubmitButton
+import com.example.reverb.ui.theme.ReverbTheme
+
+@Composable
+internal fun SignUpRoute(onBack: () -> Unit) {
+    val viewModel: SignUpViewModel = hiltViewModel()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    SignUpScreen(
+        username = viewModel.username,
+        password = viewModel.password,
+        passwordConfirmation = viewModel.passwordConfirmation,
+        uiState = uiState,
+        onSignUp = viewModel::signUp,
+        onBack = onBack
+    )
+}
+
+@Composable
+private fun SignUpScreen(
+    username: TextFieldState,
+    password: TextFieldState,
+    passwordConfirmation: TextFieldState,
+    uiState: SignUpUiState,
+    onSignUp: () -> Unit,
+    onBack: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().safeDrawingPadding()
+            .verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        BackHeader(
+            title = "Sign up",
+            onBack = onBack,
+            backEnabled = !uiState.isLoading
+        )
+        OutlinedTextField(
+            state = username,
+            label = { Text("Username") },
+            enabled = !uiState.isLoading,
+            isError = uiState.usernameErrorMessage != null,
+            supportingText = uiState.usernameErrorMessage?.let { error -> { Text(error) } },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
+        )
+        OutlinedSecureTextField(
+            state = password,
+            label = { Text("Password") },
+            enabled = !uiState.isLoading,
+            isError = uiState.passwordErrorMessage != null,
+            supportingText = uiState.passwordErrorMessage?.let { error -> { Text(error) } },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        )
+        Text(
+            text = buildAnnotatedString {
+                append("Password requirements:")
+                withBulletList {
+                    withBulletListItem { append("At least 6 characters") }
+                    withBulletListItem { append("An uppercase letter (A-Z)") }
+                    withBulletListItem { append("A lowercase letter (a-z)") }
+                    withBulletListItem { append("A number (0-9)") }
+                    withBulletListItem { append("A character other than A-Z, a-z, or 0-9") }
+                }
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        )
+        OutlinedSecureTextField(
+            state = passwordConfirmation,
+            label = { Text("Confirm password") },
+            enabled = !uiState.isLoading,
+            isError = uiState.passwordConfirmationErrorMessage != null,
+            supportingText = uiState.passwordConfirmationErrorMessage?.let { error -> { Text(error) } },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        )
+        ErrorMessage(uiState.errorMessage, modifier = Modifier.padding(top = 8.dp))
+        SubmitButton(
+            label = "Sign up",
+            isLoading = uiState.isLoading,
+            enabled = username.text.isNotBlank() && password.text.isNotBlank() &&
+                passwordConfirmation.text.isNotBlank(),
+            onClick = onSignUp,
+            modifier = Modifier.padding(top = 16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SignUpScreenPreview() {
+    ReverbTheme {
+        SignUpScreen(
+            username = rememberTextFieldState(),
+            password = rememberTextFieldState(),
+            passwordConfirmation = rememberTextFieldState(),
+            uiState = SignUpUiState(),
+            onSignUp = {},
+            onBack = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SignUpScreenErrorPreview() {
+    ReverbTheme {
+        SignUpScreen(
+            username = rememberTextFieldState("noah"),
+            password = rememberTextFieldState("short"),
+            passwordConfirmation = rememberTextFieldState("different"),
+            uiState = SignUpUiState(
+                usernameErrorMessage = "That username is already taken.",
+                passwordErrorMessage = "Use at least 6 characters.",
+                passwordConfirmationErrorMessage = "Passwords don’t match.",
+                errorMessage = "We couldn’t reach Reverb. Check your connection and try again."
+            ),
+            onSignUp = {},
+            onBack = {}
+        )
+    }
+}

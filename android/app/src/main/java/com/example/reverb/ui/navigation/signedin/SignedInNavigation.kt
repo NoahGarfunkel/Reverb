@@ -1,19 +1,21 @@
-package com.example.reverb.ui.navigation
+package com.example.reverb.ui.navigation.signedin
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import com.example.reverb.ui.createpost.CreatePostRoute
 import com.example.reverb.ui.feed.FeedRoute
 import com.example.reverb.ui.profile.ProfileRoute
 
 @Composable
-fun ReverbNavigation(
+fun SignedInNavigation(
     onSignOut: () -> Unit,
-    snackbarHost: @Composable () -> Unit
+    snackbarHost: @Composable () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val navigationState = rememberReverbNavigationState()
-    val navigator = remember(navigationState) { ReverbNavigator(navigationState) }
+    val navigationState = rememberNavigationState()
+    val navigator = remember(navigationState) { Navigator(navigationState) }
     val entryProvider = entryProvider {
         entry<Feed> {
             FeedRoute(onCreatePost = navigator::openCreatePost)
@@ -30,13 +32,14 @@ fun ReverbNavigation(
     }
     val entries = navigationState.toDecoratedEntries(entryProvider)
 
-    ReverbNavigationLayout(
+    NavigationLayout(
         entries = entries,
         selectedDestination = navigationState.topLevelRoute,
         showBottomBar = navigationState.showBottomBar,
         onFeedClick = { navigator.selectTopLevelRoute(Feed) },
         onProfileClick = { navigator.selectTopLevelRoute(Profile) },
         onBack = navigator::goBack,
-        snackbarHost = snackbarHost
+        snackbarHost = snackbarHost,
+        modifier = modifier
     )
 }
