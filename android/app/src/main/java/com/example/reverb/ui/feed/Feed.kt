@@ -81,7 +81,7 @@ private fun FeedScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(uiState.posts) { post ->
+                items(uiState.posts, key = { it.id }) { post ->
                     PostCard(post.username, post.createdAt, post.body, post.likes)
                 }
             }

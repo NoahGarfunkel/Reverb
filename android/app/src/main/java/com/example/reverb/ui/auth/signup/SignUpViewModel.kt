@@ -2,8 +2,11 @@ package com.example.reverb.ui.auth.signup
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import com.example.reverb.BuildConfig
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.DataAccessFailure
@@ -27,10 +30,14 @@ data class SignUpUiState(
 )
 
 @HiltViewModel
+@OptIn(SavedStateHandleSaveableApi::class)
 class SignUpViewModel @Inject constructor(
-    private val repository: AuthRepository
+    private val repository: AuthRepository,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    val username = TextFieldState()
+    val username: TextFieldState by savedStateHandle.saveable(saver = TextFieldState.Saver) {
+        TextFieldState()
+    }
     val password = TextFieldState()
     val passwordConfirmation = TextFieldState()
 

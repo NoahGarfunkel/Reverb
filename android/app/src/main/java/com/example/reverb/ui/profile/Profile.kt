@@ -135,7 +135,7 @@ private fun ProfileScreen(
                     }
                 }
 
-                items(uiState.posts) { post ->
+                items(uiState.posts, key = { it.id }) { post ->
                     ProfilePost(post)
                 }
             }

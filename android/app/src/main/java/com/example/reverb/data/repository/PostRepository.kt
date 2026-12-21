@@ -50,8 +50,12 @@ class PostRepository @Inject constructor(
                 setBody(CreatePostRequest(body))
             }.body<Post>()
         }
-        _feed.update { posts -> listOf(post) + posts }
-        _profilePosts.update { posts -> listOf(post) + posts }
+        _feed.update { posts ->
+            (listOf(post) + posts).distinctBy { it.id }
+        }
+        _profilePosts.update { posts ->
+            (listOf(post) + posts).distinctBy { it.id }
+        }
 
         return post
     }
