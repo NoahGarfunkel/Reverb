@@ -85,11 +85,16 @@ private fun FeedScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
+            val floatingActionButtonScrollClearance = 88.dp
             LazyColumn(
                 modifier = Modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally)
                     .widthIn(max = ContentMaxWidth).fillMaxWidth(),
-                // Clear the 56 dp FAB and its 16 dp bottom and content margins.
-                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    top = 16.dp,
+                    end = 16.dp,
+                    bottom = floatingActionButtonScrollClearance
+                ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(uiState.posts, key = { it.id }) { post ->
