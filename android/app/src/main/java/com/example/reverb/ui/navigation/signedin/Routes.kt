@@ -11,3 +11,6 @@ data object Profile : NavKey
 
 @Serializable
 data object CreatePost : NavKey
+
+@Serializable
+data object EditProfile : NavKey

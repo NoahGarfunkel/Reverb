@@ -1,8 +1,11 @@
 package com.example.reverb.ui.createpost
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.DataAccessFailure
 import com.example.reverb.data.repository.PostRepository
@@ -21,10 +24,14 @@ data class CreatePostUiState(
 )
 
 @HiltViewModel
+@OptIn(SavedStateHandleSaveableApi::class)
 class CreatePostViewModel @Inject constructor(
-    private val repository: PostRepository
+    private val repository: PostRepository,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    val body = TextFieldState()
+    val body: TextFieldState by savedStateHandle.saveable(saver = TextFieldState.Saver) {
+        TextFieldState()
+    }
 
     private val _uiState = MutableStateFlow(CreatePostUiState())
     val uiState: StateFlow<CreatePostUiState> = _uiState.asStateFlow()

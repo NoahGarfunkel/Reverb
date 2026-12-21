@@ -46,13 +46,17 @@ import com.example.reverb.ui.preview.previewPosts
 import com.example.reverb.ui.theme.ReverbTheme
 
 @Composable
-fun ProfileRoute(onSignOut: () -> Unit) {
+fun ProfileRoute(
+    onSignOut: () -> Unit,
+    onOpenEdit: () -> Unit
+) {
     val viewModel: ProfileViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     ProfileScreen(
         uiState = uiState,
         onRefresh = viewModel::loadProfile,
+        onOpenEdit = onOpenEdit,
         onErrorSnackbarFinished = viewModel::clearError,
         onSignOut = onSignOut
     )
@@ -62,6 +66,7 @@ fun ProfileRoute(onSignOut: () -> Unit) {
 private fun ProfileScreen(
     uiState: ProfileUiState,
     onRefresh: () -> Unit,
+    onOpenEdit: () -> Unit,
     onErrorSnackbarFinished: () -> Unit,
     onSignOut: () -> Unit
 ) {
@@ -109,11 +114,13 @@ private fun ProfileScreen(
                             contentDescription = "Profile picture",
                             modifier = Modifier.size(64.dp)
                         )
-                        Text("Noah Garfunkel", style = MaterialTheme.typography.titleLarge)
                         if (profile != null) {
+                            Text(profile.displayName, style = MaterialTheme.typography.titleLarge)
                             Text("@${profile.username}", style = MaterialTheme.typography.bodyMedium)
+                            if (profile.bio.isNotBlank()) {
+                                Text(profile.bio)
+                            }
                         }
-                        Text("I loooooove making Kotlin app, it's so fun and wacky and I am learning so much omg thank you copilot haha")
                         HorizontalDivider()
                         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                             if (profile != null) {
@@ -122,7 +129,7 @@ private fun ProfileScreen(
                             Text("9999 followers")
                             Text("9999 following")
                         }
-                        Button(onClick = {}) {
+                        Button(onClick = onOpenEdit) {
                             Text("Edit profile")
                         }
                     }
@@ -183,6 +190,7 @@ private fun ProfileScreenPreview() {
                 posts = previewPosts("acegickmo", "acegickmo")
             ),
             onRefresh = {},
+            onOpenEdit = {},
             onErrorSnackbarFinished = {},
             onSignOut = {}
         )
@@ -196,6 +204,35 @@ private fun ProfileScreenEmptyPreview() {
         ProfileScreen(
             uiState = ProfileUiState(profile = Profile("acegickmo", 0, "acegickmo", "")),
             onRefresh = {},
+            onOpenEdit = {},
+            onErrorSnackbarFinished = {},
+            onSignOut = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ProfileScreenLoadingPreview() {
+    ReverbTheme {
+        ProfileScreen(
+            uiState = ProfileUiState(isProfileLoading = true),
+            onRefresh = {},
+            onOpenEdit = {},
+            onErrorSnackbarFinished = {},
+            onSignOut = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ProfileScreenLoadErrorPreview() {
+    ReverbTheme {
+        ProfileScreen(
+            uiState = ProfileUiState(errorMessage = "We couldn’t load your profile. Pull down to try again."),
+            onRefresh = {},
+            onOpenEdit = {},
             onErrorSnackbarFinished = {},
             onSignOut = {}
         )
@@ -213,6 +250,7 @@ private fun ProfileScreenErrorPreview() {
                 errorMessage = "We couldn’t load your posts. Pull down to try again."
             ),
             onRefresh = {},
+            onOpenEdit = {},
             onErrorSnackbarFinished = {},
             onSignOut = {}
         )

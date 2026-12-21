@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import com.example.reverb.ui.createpost.CreatePostRoute
 import com.example.reverb.ui.feed.FeedRoute
+import com.example.reverb.ui.profile.EditProfileRoute
 import com.example.reverb.ui.profile.ProfileRoute
 
 @Composable
@@ -21,12 +22,21 @@ fun SignedInNavigation(
             FeedRoute(onCreatePost = navigator::openCreatePost)
         }
         entry<Profile> {
-            ProfileRoute(onSignOut = onSignOut)
+            ProfileRoute(
+                onSignOut = onSignOut,
+                onOpenEdit = navigator::openEditProfile
+            )
         }
         entry<CreatePost> {
             CreatePostRoute(
                 onBack = navigator::goBack,
                 onPostCreated = navigator::closeCreatePost
+            )
+        }
+        entry<EditProfile> {
+            EditProfileRoute(
+                onBack = navigator::goBack,
+                onProfileSaved = navigator::closeEditProfile
             )
         }
     }

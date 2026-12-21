@@ -23,6 +23,8 @@ class PostRepository @Inject constructor(
 ) {
     private val _feed = MutableStateFlow<List<Post>>(emptyList())
     val feed = _feed.asStateFlow()
+    private val _profilePosts = MutableStateFlow<List<Post>>(emptyList())
+    val profilePosts = _profilePosts.asStateFlow()
 
     suspend fun getPosts(username: String? = null): List<Post> =
         networkRequest {
@@ -31,10 +33,11 @@ class PostRepository @Inject constructor(
             }.body()
         }
 
-    suspend fun getAuthenticatedUserPosts(): List<Post> =
-        networkRequest {
-            client.get("posts/me").body()
+    suspend fun refreshProfilePosts() {
+        _profilePosts.value = networkRequest {
+            client.get("posts/me").body<List<Post>>()
         }
+    }
 
     suspend fun refreshFeed() {
         _feed.value = getPosts()
@@ -47,8 +50,8 @@ class PostRepository @Inject constructor(
                 setBody(CreatePostRequest(body))
             }.body<Post>()
         }
-        
         _feed.update { posts -> listOf(post) + posts }
+        _profilePosts.update { posts -> listOf(post) + posts }
 
         return post
     }

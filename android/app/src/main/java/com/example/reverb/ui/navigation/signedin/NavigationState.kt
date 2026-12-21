@@ -23,11 +23,10 @@ internal class NavigationState(
     topLevelRoute: MutableState<NavKey>
 ) {
     var topLevelRoute by topLevelRoute
-
     val showBottomBar: Boolean
         get() = when (topLevelRoute) {
             Feed -> feedBackStack.lastOrNull() == Feed
-            Profile -> true
+            Profile -> profileBackStack.lastOrNull() == Profile
             else -> error("Unknown top-level route: $topLevelRoute")
         }
 

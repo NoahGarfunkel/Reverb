@@ -16,6 +16,16 @@ internal class Navigator(private val state: NavigationState) {
         if (state.feedBackStack.lastOrNull() == CreatePost) state.feedBackStack.removeLastOrNull()
     }
 
+    fun openEditProfile() {
+        if (state.profileBackStack.lastOrNull() == Profile) state.profileBackStack.add(EditProfile)
+    }
+
+    fun closeEditProfile() {
+        if (state.profileBackStack.lastOrNull() == EditProfile) {
+            state.profileBackStack.removeLastOrNull()
+        }
+    }
+
     fun goBack() {
         when (state.topLevelRoute) {
             Feed -> {

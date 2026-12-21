@@ -12,21 +12,35 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 @Singleton
 class ProfileRepository @Inject constructor(
     private val client: HttpClient
 ) {
-    suspend fun getAuthenticatedUserProfile(): Profile =
-        networkRequest {
-            client.get("profiles/me").body()
-        }
+    private val _profile = MutableStateFlow<Profile?>(null)
+    val profile = _profile.asStateFlow()
 
-    suspend fun updateAuthenticatedUserProfile(displayName: String, bio: String): Profile =
-        networkRequest {
+    suspend fun getCachedOrLoadProfile(): Profile =
+        _profile.value ?: getAuthenticatedUserProfile()
+
+    suspend fun getAuthenticatedUserProfile(): Profile {
+        val profile = networkRequest {
+            client.get("profiles/me").body<Profile>()
+        }
+        _profile.value = profile
+        return profile
+    }
+
+    suspend fun updateAuthenticatedUserProfile(displayName: String, bio: String): Profile {
+        val profile = networkRequest {
             client.put("profiles/me") {
                 contentType(ContentType.Application.Json)
                 setBody(UpdateProfileRequest(displayName, bio))
-            }.body()
+            }.body<Profile>()
         }
+        _profile.value = profile
+        return profile
+    }
 }
