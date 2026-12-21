@@ -3,7 +3,10 @@ package com.example.reverb.ui.feed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -19,12 +22,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import com.example.reverb.ui.navigation.signedin.Feed
+import com.example.reverb.ui.navigation.signedin.NavigationLayout
 import com.example.reverb.ui.preview.previewPosts
+import com.example.reverb.ui.theme.ContentMaxWidth
 import com.example.reverb.ui.theme.ReverbTheme
 
 @Composable
@@ -77,8 +86,10 @@ private fun FeedScreen(
                 .fillMaxSize()
         ) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                modifier = Modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally)
+                    .widthIn(max = ContentMaxWidth).fillMaxWidth(),
+                // Clear the 56 dp FAB and its 16 dp bottom and content margins.
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(uiState.posts, key = { it.id }) { post ->
@@ -89,15 +100,33 @@ private fun FeedScreen(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Default", showBackground = true)
+@Preview(name = "Wider", showBackground = true, widthDp = 731, heightDp = 600)
+@Preview(
+    name = "Narrow, large text",
+    showBackground = true,
+    widthDp = 320,
+    heightDp = 600,
+    fontScale = 2f
+)
 @Composable
 private fun FeedScreenPreview() {
     ReverbTheme {
-        FeedScreen(
-            uiState = FeedUiState(posts = previewPosts()),
-            onRefresh = {},
-            onErrorSnackbarFinished = {},
-            onCreatePost = {}
+        NavigationLayout(
+            entries = listOf(NavEntry<NavKey>(Feed) {
+                FeedScreen(
+                    uiState = FeedUiState(posts = previewPosts()),
+                    onRefresh = {},
+                    onErrorSnackbarFinished = {},
+                    onCreatePost = {}
+                )
+            }),
+            selectedDestination = Feed,
+            showBottomBar = true,
+            onFeedClick = {},
+            onProfileClick = {},
+            onBack = {},
+            snackbarHost = {}
         )
     }
 }

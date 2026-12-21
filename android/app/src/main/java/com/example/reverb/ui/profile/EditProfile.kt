@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -20,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.ui.components.BackHeader
 import com.example.reverb.ui.components.ErrorMessage
 import com.example.reverb.ui.components.SubmitButton
+import com.example.reverb.ui.theme.FormContentMaxWidth
 import com.example.reverb.ui.theme.ReverbTheme
 
 @Composable
@@ -60,7 +64,8 @@ private fun EditProfileScreen(
     onSave: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding()
+        modifier = Modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = FormContentMaxWidth).fillMaxWidth().safeDrawingPadding().imePadding()
             .verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -101,25 +106,37 @@ private fun EditProfileScreen(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Default", showBackground = true)
+@Preview(name = "Wider", showBackground = true, widthDp = 731, heightDp = 600)
+@Preview(
+    name = "Narrow, large text",
+    showBackground = true,
+    widthDp = 320,
+    heightDp = 600,
+    fontScale = 2f
+)
 @Composable
 private fun EditProfileScreenPreview() {
     EditProfileScreenPreviewContent(
-        EditProfileUiState(isProfileLoaded = true), displayName = "Ace", bio = "Hello!"
+        uiState = EditProfileUiState(isProfileLoaded = true),
+        displayName = "Ace",
+        bio = "Hello!"
     )
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun EditProfileScreenEmptyNamePreview() {
-    EditProfileScreenPreviewContent(EditProfileUiState(isProfileLoaded = true))
+    EditProfileScreenPreviewContent(uiState = EditProfileUiState(isProfileLoaded = true))
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun EditProfileScreenSavingPreview() {
     EditProfileScreenPreviewContent(
-        EditProfileUiState(isProfileLoaded = true, isSaving = true), displayName = "Ace", bio = "Hello!"
+        uiState = EditProfileUiState(isProfileLoaded = true, isSaving = true),
+        displayName = "Ace",
+        bio = "Hello!"
     )
 }
 
@@ -127,24 +144,26 @@ private fun EditProfileScreenSavingPreview() {
 @Composable
 private fun EditProfileScreenSaveErrorPreview() {
     EditProfileScreenPreviewContent(
-        EditProfileUiState(
+        uiState = EditProfileUiState(
             isProfileLoaded = true,
             errorMessage = "We couldn’t save your profile. Try again."
-        ), displayName = "Ace", bio = "Hello!"
+        ),
+        displayName = "Ace",
+        bio = "Hello!"
     )
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun EditProfileScreenLoadingPreview() {
-    EditProfileScreenPreviewContent(EditProfileUiState(isLoading = true))
+    EditProfileScreenPreviewContent(uiState = EditProfileUiState(isLoading = true))
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun EditProfileScreenLoadErrorPreview() {
     EditProfileScreenPreviewContent(
-        EditProfileUiState(errorMessage = "We couldn’t load your profile. Try again.")
+        uiState = EditProfileUiState(errorMessage = "We couldn’t load your profile. Try again.")
     )
 }
 

@@ -40,7 +40,7 @@ fun PostCard(username: String, createdAt: Instant, body: String, likes: Int) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.AccountCircle,
-                    contentDescription = "Profile picture",
+                    contentDescription = null,
                     modifier = Modifier.size(40.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))

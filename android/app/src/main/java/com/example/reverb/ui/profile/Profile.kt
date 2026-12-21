@@ -3,16 +3,19 @@ package com.example.reverb.ui.profile
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -23,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -40,9 +44,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
 import com.example.reverb.data.model.Post
 import com.example.reverb.data.model.Profile
+import com.example.reverb.ui.navigation.signedin.NavigationLayout
+import com.example.reverb.ui.navigation.signedin.Profile as ProfileDestination
 import com.example.reverb.ui.preview.previewPosts
+import com.example.reverb.ui.theme.ContentMaxWidth
 import com.example.reverb.ui.theme.ReverbTheme
 
 @Composable
@@ -99,7 +108,8 @@ private fun ProfileScreen(
                 .fillMaxSize()
         ) {
             LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)
+                    .widthIn(max = ContentMaxWidth).fillMaxWidth(),
                 contentPadding = PaddingValues(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -111,7 +121,7 @@ private fun ProfileScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.AccountCircle,
-                            contentDescription = "Profile picture",
+                            contentDescription = null,
                             modifier = Modifier.size(64.dp)
                         )
                         if (profile != null) {
@@ -122,7 +132,10 @@ private fun ProfileScreen(
                             }
                         }
                         HorizontalDivider()
-                        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             if (profile != null) {
                                 Text("${profile.postCount} posts")
                             }
@@ -180,19 +193,42 @@ private fun ProfilePost(post: Post) {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Default", showBackground = true)
+@Preview(name = "Wider", showBackground = true, widthDp = 731, heightDp = 600)
+@Preview(
+    name = "Narrow, large text",
+    showBackground = true,
+    widthDp = 320,
+    heightDp = 600,
+    fontScale = 2f
+)
 @Composable
 private fun ProfileScreenPreview() {
     ReverbTheme {
-        ProfileScreen(
-            uiState = ProfileUiState(
-                profile = Profile("acegickmo", 2, "Ace", "Hello!"),
-                posts = previewPosts("acegickmo", "acegickmo")
-            ),
-            onRefresh = {},
-            onOpenEdit = {},
-            onErrorSnackbarFinished = {},
-            onSignOut = {}
+        NavigationLayout(
+            entries = listOf(NavEntry<NavKey>(ProfileDestination) {
+                ProfileScreen(
+                    uiState = ProfileUiState(
+                        profile = Profile(
+                            username = "acegickmo",
+                            postCount = 2,
+                            displayName = "Ace",
+                            bio = "Hello!"
+                        ),
+                        posts = previewPosts(firstUsername = "acegickmo", secondUsername = "acegickmo")
+                    ),
+                    onRefresh = {},
+                    onOpenEdit = {},
+                    onErrorSnackbarFinished = {},
+                    onSignOut = {}
+                )
+            }),
+            selectedDestination = ProfileDestination,
+            showBottomBar = true,
+            onFeedClick = {},
+            onProfileClick = {},
+            onBack = {},
+            snackbarHost = {}
         )
     }
 }
@@ -202,7 +238,9 @@ private fun ProfileScreenPreview() {
 private fun ProfileScreenEmptyPreview() {
     ReverbTheme {
         ProfileScreen(
-            uiState = ProfileUiState(profile = Profile("acegickmo", 0, "acegickmo", "")),
+            uiState = ProfileUiState(
+                profile = Profile(username = "acegickmo", postCount = 0, displayName = "acegickmo", bio = "")
+            ),
             onRefresh = {},
             onOpenEdit = {},
             onErrorSnackbarFinished = {},
@@ -229,30 +267,25 @@ private fun ProfileScreenLoadingPreview() {
 @Composable
 private fun ProfileScreenLoadErrorPreview() {
     ReverbTheme {
-        ProfileScreen(
-            uiState = ProfileUiState(errorMessage = "We couldn’t load your profile. Pull down to try again."),
-            onRefresh = {},
-            onOpenEdit = {},
-            onErrorSnackbarFinished = {},
-            onSignOut = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun ProfileScreenErrorPreview() {
-    ReverbTheme {
-        ProfileScreen(
-            uiState = ProfileUiState(
-                posts = previewPosts("acegickmo", "acegickmo"),
-                profile = Profile("acegickmo", 2, "Ace", "Hello!"),
-                errorMessage = "We couldn’t load your posts. Pull down to try again."
-            ),
-            onRefresh = {},
-            onOpenEdit = {},
-            onErrorSnackbarFinished = {},
-            onSignOut = {}
-        )
+        Box(Modifier.fillMaxSize()) {
+            ProfileScreen(
+                uiState = ProfileUiState(),
+                onRefresh = {},
+                onOpenEdit = {},
+                onErrorSnackbarFinished = {},
+                onSignOut = {}
+            )
+            // Render directly so the preview does not depend on transient snackbar timing.
+            Snackbar(
+                modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
+                dismissAction = {
+                    IconButton(onClick = {}) {
+                        Icon(Icons.Default.Close, contentDescription = "Dismiss")
+                    }
+                }
+            ) {
+                Text("We couldn’t load your profile. Pull down to try again.")
+            }
+        }
     }
 }
