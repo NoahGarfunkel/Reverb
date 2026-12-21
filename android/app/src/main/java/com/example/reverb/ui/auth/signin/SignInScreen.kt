@@ -20,6 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -65,12 +68,14 @@ private fun SignInScreen(
             enabled = !uiState.isLoading,
             lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
+                .semantics { contentType = ContentType.Username }
         )
         OutlinedSecureTextField(
             state = password,
             label = { Text("Password") },
             enabled = !uiState.isLoading,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                .semantics { contentType = ContentType.Password }
         )
         ErrorMessage(uiState.errorMessage, modifier = Modifier.padding(top = 8.dp))
         SubmitButton(

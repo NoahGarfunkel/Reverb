@@ -19,6 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -72,6 +75,7 @@ private fun SignUpScreen(
             supportingText = uiState.usernameErrorMessage?.let { error -> { Text(error) } },
             lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
+                .semantics { contentType = ContentType.NewUsername }
         )
         OutlinedSecureTextField(
             state = password,
@@ -80,6 +84,7 @@ private fun SignUpScreen(
             isError = uiState.passwordErrorMessage != null,
             supportingText = uiState.passwordErrorMessage?.let { error -> { Text(error) } },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                .semantics { contentType = ContentType.NewPassword }
         )
         Text(
             text = buildAnnotatedString {
@@ -102,6 +107,7 @@ private fun SignUpScreen(
             isError = uiState.passwordConfirmationErrorMessage != null,
             supportingText = uiState.passwordConfirmationErrorMessage?.let { error -> { Text(error) } },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                .semantics { contentType = ContentType.NewPassword }
         )
         ErrorMessage(uiState.errorMessage, modifier = Modifier.padding(top = 8.dp))
         SubmitButton(
