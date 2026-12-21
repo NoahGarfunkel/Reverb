@@ -65,11 +65,11 @@ fun PostCard(username: String, createdAt: Instant, body: String, likes: Int) {
 }
 
 @Composable
-private fun RelativeTime(time: Instant){
-    var now by remember { mutableLongStateOf(System.currentTimeMillis())}
+private fun RelativeTime(time: Instant) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     LaunchedEffect(Unit) {
-        while (isActive){
+        while (isActive) {
             delay(1_000.milliseconds)
             now = System.currentTimeMillis()
         }
