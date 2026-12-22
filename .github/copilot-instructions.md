@@ -8,6 +8,14 @@
 - Do not introduce placeholder UI text or behavior without user agreement. Keep user-facing errors nontechnical and consistent.
 - Do not create or modify test files unless the user explicitly requests tests. Running existing tests or builds for validation is allowed.
 
+## Testing
+
+- Use isolated unit tests; defer integration tests.
+- Organize tests around the class, service, or other unit under test. Focus on important behavior with clear, independent tests rather than trivial cases.
+- Create API, Data, or Business unit-test projects when there is actual work for them; do not create empty projects.
+- When choosing testing tools or citing documented patterns, consult current official documentation and representative real-world usage; distinguish recommendations from examples and Reverb-specific choices. When modern tooling is requested, assess the whole stack, including the runner, versions, compatibility, and current alternatives.
+- For Kotlin tests, prefer `kotlin.test` annotations and assertions where practical for future multiplatform compatibility; platform-specific runners, extensions, and mocks are appropriate when needed.
+
 ## Build verification
 
 - Backend: From the repository root, run `dotnet build backend\backend.slnx` with the .NET 11 SDK.
