@@ -22,7 +22,9 @@ public static class AuthEndpoints
         group.MapPost("/refresh", Refresh)
             .Produces<AccessTokenResponse>()
             .Produces(StatusCodes.Status400BadRequest)
-            .Produces(StatusCodes.Status401Unauthorized);
+            .Produces(StatusCodes.Status401Unauthorized)
+            .WithDescription(
+                "A 401 response means the refresh credential was rejected and the session cannot be renewed (for example, because it is invalid, expired, or revoked).");
     }
 
     private static async Task<IResult> Register(

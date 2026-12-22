@@ -5,8 +5,11 @@
 - For EF Core schema changes, do not add incremental migrations. Update or recreate the existing base migration instead.
 - In Reverb Data, keep EF Core entity mappings in dedicated `IEntityTypeConfiguration<TEntity>` classes under `Configurations` and apply them in `ReverbDbContext`, following `PostConfiguration`.
 - For Android and Kotlin, follow official Android and Kotlin guidance. Consider future Kotlin Multiplatform compatibility, but do not implement multiplatform support yet.
+- Before adding JVM/Android-only APIs or dependencies, check the project's Kotlin version and available common multiplatform APIs. Prefer a suitable stable common API; otherwise explain and isolate the platform-specific choice.
+- Prefer clear names and control flow over comments when code can express the intent. Compare names with neighboring functions and distinguish one-shot retrieval from observation. Use comments to explain non-obvious rationale or invariants.
+- Before finalizing code changes, review spacing and blank-line grouping against nearby code; keep related statements together and separate distinct logical steps.
+- Do not add compatibility or migration paths solely to preserve pre-deployment persisted development data, including auth/session preferences; it can be reset. Do not reset user data without explicit authorization.
 - Do not introduce placeholder UI text or behavior without user agreement. Keep user-facing errors nontechnical and consistent.
-- Do not create or modify test files unless the user explicitly requests tests. Running existing tests or builds for validation is allowed.
 
 ## Testing
 
