@@ -3,14 +3,21 @@ package com.example.reverb.ui.createpost
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.DataAccessFailure
 import com.example.reverb.data.repository.PostRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,12 +30,22 @@ data class CreatePostUiState(
     val postCreated: Boolean = false
 )
 
-@HiltViewModel
 @OptIn(SavedStateHandleSaveableApi::class)
-class CreatePostViewModel @Inject constructor(
+@AssistedInject
+class CreatePostViewModel(
     private val repository: PostRepository,
-    savedStateHandle: SavedStateHandle
+    @Assisted savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(CreatePostViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): CreatePostViewModel =
+            create(extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): CreatePostViewModel
+    }
+
     val body: TextFieldState by savedStateHandle.saveable(saver = TextFieldState.Saver) {
         TextFieldState()
     }

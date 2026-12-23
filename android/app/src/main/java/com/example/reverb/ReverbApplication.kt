@@ -1,7 +1,10 @@
 package com.example.reverb
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
+import dev.zacsweers.metro.createGraphFactory
 
-@HiltAndroidApp
-class ReverbApplication : Application()
+class ReverbApplication : Application() {
+    val graph: AppGraph by lazy {
+        createGraphFactory<AppGraph.Factory>().create(this)
+    }
+}

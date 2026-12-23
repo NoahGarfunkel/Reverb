@@ -4,15 +4,22 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.DataAccessFailure
 import com.example.reverb.data.model.Profile
 import com.example.reverb.data.repository.ProfileRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,12 +34,22 @@ data class EditProfileUiState(
     val isSaved: Boolean = false
 )
 
-@HiltViewModel
 @OptIn(SavedStateHandleSaveableApi::class)
-class EditProfileViewModel @Inject constructor(
+@AssistedInject
+class EditProfileViewModel(
     private val profileRepository: ProfileRepository,
-    private val savedStateHandle: SavedStateHandle
+    @Assisted private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(EditProfileViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): EditProfileViewModel =
+            create(extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): EditProfileViewModel
+    }
+
     val displayName = savedStateHandle.saveable(key = "displayNameField", saver = TextFieldState.Saver) {
         TextFieldState()
     }

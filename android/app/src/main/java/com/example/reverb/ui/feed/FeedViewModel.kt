@@ -5,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.model.Post
 import com.example.reverb.data.repository.PostRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +16,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 private data class FeedLoadState(
     val errorMessage: String? = null,
@@ -26,8 +28,10 @@ data class FeedUiState(
     val isLoading: Boolean = false
 )
 
-@HiltViewModel
-class FeedViewModel @Inject constructor(
+@Inject
+@ViewModelKey
+@ContributesIntoMap(AppScope::class)
+class FeedViewModel(
     private val postRepository: PostRepository
 ) : ViewModel() {
     private val _loadState = MutableStateFlow(FeedLoadState())

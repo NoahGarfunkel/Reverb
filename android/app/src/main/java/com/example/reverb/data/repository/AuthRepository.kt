@@ -9,6 +9,9 @@ import com.example.reverb.data.model.RegistrationRequest
 import com.example.reverb.data.model.ValidationProblem
 import com.example.reverb.data.network.networkRequest
 import com.example.reverb.data.storage.TokenStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -19,12 +22,11 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 
-@Singleton
-class AuthRepository @Inject constructor(
+@SingleIn(AppScope::class)
+@Inject
+class AuthRepository(
     private val client: HttpClient,
     private val tokenStore: TokenStore
 ) {

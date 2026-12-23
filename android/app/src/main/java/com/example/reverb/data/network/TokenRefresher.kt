@@ -4,6 +4,9 @@ import com.example.reverb.data.model.AccessTokenResponse
 import com.example.reverb.data.model.RefreshTokenRequest
 import com.example.reverb.data.model.TokenPair
 import com.example.reverb.data.storage.TokenStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.auth.AuthCircuitBreaker
@@ -15,11 +18,10 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class TokenRefresher @Inject constructor(
+@SingleIn(AppScope::class)
+@Inject
+class TokenRefresher(
     private val tokenStore: TokenStore
 ) {
     suspend fun refresh(params: RefreshTokensParams): BearerTokens? {

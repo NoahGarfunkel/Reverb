@@ -6,18 +6,19 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.model.TokenPair
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.io.IOException
 import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class TokenStore @Inject constructor(@ApplicationContext context: Context) {
+@SingleIn(AppScope::class)
+@Inject
+class TokenStore(context: Context) {
     private val dataStore = PreferenceDataStoreFactory.create {
         File(context.noBackupFilesDir, "tokens.preferences_pb")
     }

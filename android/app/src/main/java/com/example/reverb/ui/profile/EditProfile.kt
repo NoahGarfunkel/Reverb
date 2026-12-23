@@ -26,17 +26,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.ui.components.BackHeader
 import com.example.reverb.ui.components.ErrorMessage
 import com.example.reverb.ui.components.SubmitButton
 import com.example.reverb.ui.theme.FormContentMaxWidth
 import com.example.reverb.ui.theme.ReverbTheme
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
 fun EditProfileRoute(onBack: () -> Unit, onProfileSaved: () -> Unit) {
-    val viewModel: EditProfileViewModel = hiltViewModel()
+    val viewModel: EditProfileViewModel = assistedMetroViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     BackHandler(enabled = uiState.isSaving || uiState.isSaved) {}

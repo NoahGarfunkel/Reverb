@@ -7,7 +7,10 @@ import com.example.reverb.data.model.Post
 import com.example.reverb.data.model.Profile
 import com.example.reverb.data.repository.PostRepository
 import com.example.reverb.data.repository.ProfileRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +18,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 private data class ProfileLoadState(
     val errorMessage: String? = null,
@@ -34,8 +36,10 @@ data class ProfileUiState(
         get() = isProfileLoading || isPostsLoading
 }
 
-@HiltViewModel
-class ProfileViewModel @Inject constructor(
+@Inject
+@ViewModelKey
+@ContributesIntoMap(AppScope::class)
+class ProfileViewModel(
     private val postRepository: PostRepository,
     private val profileRepository: ProfileRepository
 ) : ViewModel() {

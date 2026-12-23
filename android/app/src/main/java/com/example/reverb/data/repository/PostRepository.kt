@@ -3,6 +3,9 @@ package com.example.reverb.data.repository
 import com.example.reverb.data.model.CreatePostRequest
 import com.example.reverb.data.model.Post
 import com.example.reverb.data.network.networkRequest
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -14,11 +17,10 @@ import io.ktor.http.contentType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class PostRepository @Inject constructor(
+@SingleIn(AppScope::class)
+@Inject
+class PostRepository(
     private val client: HttpClient
 ) {
     private val _feed = MutableStateFlow<List<Post>>(emptyList())

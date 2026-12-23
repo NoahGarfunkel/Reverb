@@ -24,17 +24,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.ui.components.BackHeader
 import com.example.reverb.ui.components.ErrorMessage
 import com.example.reverb.ui.components.SubmitButton
 import com.example.reverb.ui.theme.FormContentMaxWidth
 import com.example.reverb.ui.theme.ReverbTheme
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
 fun CreatePostRoute(onBack: () -> Unit, onPostCreated: () -> Unit) {
-    val viewModel: CreatePostViewModel = hiltViewModel()
+    val viewModel: CreatePostViewModel = assistedMetroViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.postCreated) {

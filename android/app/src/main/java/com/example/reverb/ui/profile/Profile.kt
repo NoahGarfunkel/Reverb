@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -53,13 +52,14 @@ import com.example.reverb.ui.navigation.signedin.Profile as ProfileDestination
 import com.example.reverb.ui.preview.previewPosts
 import com.example.reverb.ui.theme.ContentMaxWidth
 import com.example.reverb.ui.theme.ReverbTheme
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
 fun ProfileRoute(
     onSignOut: () -> Unit,
     onOpenEdit: () -> Unit
 ) {
-    val viewModel: ProfileViewModel = hiltViewModel()
+    val viewModel: ProfileViewModel = metroViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     ProfileScreen(

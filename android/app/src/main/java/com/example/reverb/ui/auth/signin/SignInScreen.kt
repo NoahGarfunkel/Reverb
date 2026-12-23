@@ -27,16 +27,16 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.reverb.ui.components.ErrorMessage
 import com.example.reverb.ui.components.SubmitButton
 import com.example.reverb.ui.theme.FormContentMaxWidth
 import com.example.reverb.ui.theme.ReverbTheme
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
 internal fun SignInRoute(onOpenSignUp: () -> Unit) {
-    val viewModel: SignInViewModel = hiltViewModel()
+    val viewModel: SignInViewModel = metroViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     SignInScreen(
