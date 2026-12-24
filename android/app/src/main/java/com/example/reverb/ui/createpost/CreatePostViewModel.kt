@@ -11,7 +11,7 @@ import androidx.lifecycle.viewmodel.compose.saveable
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.DataAccessFailure
 import com.example.reverb.data.repository.PostRepository
-import dev.zacsweers.metro.AppScope
+import com.example.reverb.data.session.SessionScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -38,7 +38,7 @@ class CreatePostViewModel(
 ) : ViewModel() {
     @AssistedFactory
     @ViewModelAssistedFactoryKey(CreatePostViewModel::class)
-    @ContributesIntoMap(AppScope::class)
+    @ContributesIntoMap(SessionScope::class)
     fun interface Factory : ViewModelAssistedFactory {
         override fun create(extras: CreationExtras): CreatePostViewModel =
             create(extras.createSavedStateHandle())

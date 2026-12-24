@@ -23,15 +23,16 @@ private const val SIGNED_IN_CONTENT_KEY = "signedInContent"
 
 @Composable
 fun ReverbApp(
-    sessionUiState: SessionUiState,
+    sessionStatus: SessionStatus,
+    uiState: SessionUiState,
     onSignOut: () -> Unit,
     onErrorSnackbarFinished: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val signedInContentStateHolder = rememberSaveableStateHolder()
 
-    LaunchedEffect(sessionUiState.errorMessage) {
-        val message = sessionUiState.errorMessage
+    LaunchedEffect(uiState.errorMessage) {
+        val message = uiState.errorMessage
         if (message != null) {
             snackbarHostState.showSnackbar(
                 message = message,
@@ -42,7 +43,7 @@ fun ReverbApp(
         }
     }
 
-    when (sessionUiState.sessionStatus) {
+    when (sessionStatus) {
         SessionStatus.Loading -> Unit
         SessionStatus.Error -> {
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->

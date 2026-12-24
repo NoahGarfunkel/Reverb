@@ -13,7 +13,7 @@ import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.DataAccessFailure
 import com.example.reverb.data.model.Profile
 import com.example.reverb.data.repository.ProfileRepository
-import dev.zacsweers.metro.AppScope
+import com.example.reverb.data.session.SessionScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -42,7 +42,7 @@ class EditProfileViewModel(
 ) : ViewModel() {
     @AssistedFactory
     @ViewModelAssistedFactoryKey(EditProfileViewModel::class)
-    @ContributesIntoMap(AppScope::class)
+    @ContributesIntoMap(SessionScope::class)
     fun interface Factory : ViewModelAssistedFactory {
         override fun create(extras: CreationExtras): EditProfileViewModel =
             create(extras.createSavedStateHandle())

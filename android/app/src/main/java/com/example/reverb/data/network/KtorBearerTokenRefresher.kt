@@ -15,43 +15,47 @@ import io.ktor.client.plugins.auth.providers.RefreshTokensParams
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 
 @SingleIn(AppScope::class)
 @Inject
-class TokenRefresher(
+class KtorBearerTokenRefresher(
     private val tokenStore: TokenStore
 ) {
-    suspend fun refresh(params: RefreshTokensParams): BearerTokens? {
-        val oldTokens = params.oldTokens ?: return null
+    /**
+     * Returns replacement bearer tokens, or null so Ktor does not retry the original unauthorized request.
+     *
+     * Null means old/refresh tokens are unavailable, the refresh endpoint rejected the credentials,
+     * or stored credentials changed before refreshed tokens could be saved.
+     */
+    suspend fun refresh(sessionId: String, refreshTokensParams: RefreshTokensParams): BearerTokens? {
+        val oldTokens = refreshTokensParams.oldTokens ?: return null
         val refreshToken = oldTokens.refreshToken ?: return null
-        val originalTokens = TokenPair(oldTokens.accessToken, refreshToken)
-
-        // Ktor's cached tokens may differ from the credentials used by the failed request.
-        if (params.response.call.request.headers[HttpHeaders.Authorization] != "Bearer ${originalTokens.accessToken}") {
-            return null
-        }
-        if (tokenStore.getTokens() != originalTokens) return null
+        val tokensToRefresh = TokenPair(oldTokens.accessToken, refreshToken)
 
         val response = try {
-            params.client.post("auth/refresh") {
+            refreshTokensParams.client.post("auth/refresh") {
                 attributes.put(AuthCircuitBreaker, Unit)
                 contentType(ContentType.Application.Json)
-                setBody(RefreshTokenRequest(refreshToken))
+                setBody(RefreshTokenRequest(tokensToRefresh.refreshToken))
             }.body<AccessTokenResponse>()
         } catch (exception: ClientRequestException) {
             if (exception.response.status != HttpStatusCode.Unauthorized) throw exception
-            tokenStore.clearIfTokensMatch(originalTokens)
+
+            tokenStore.clearSessionCredentials(sessionId, tokensToRefresh)
             return null
         }
-        
-        val newTokens = TokenPair(response.accessToken, response.refreshToken)
 
-        val tokensSaved = tokenStore.saveIfTokensMatch(originalTokens, newTokens)
+        val refreshedTokens = TokenPair(response.accessToken, response.refreshToken)
+
+        val tokensSaved = tokenStore.saveSessionTokens(
+            sessionId,
+            tokensToRefresh,
+            refreshedTokens
+        )
         if (!tokensSaved) return null
 
-        return BearerTokens(newTokens.accessToken, newTokens.refreshToken)
+        return BearerTokens(refreshedTokens.accessToken, refreshedTokens.refreshToken)
     }
 }

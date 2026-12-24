@@ -1,8 +1,10 @@
 package com.example.reverb.data.network
 
-import com.example.reverb.data.storage.TokenStore
+import com.example.reverb.data.repository.AuthRepository
+import com.example.reverb.data.session.SessionGraphOwner
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
@@ -16,14 +18,12 @@ class ReverbApiModuleTest {
     @Test
     fun `client is shared within a graph but not between graphs`() {
         val factory = createGraphFactory<TestGraph.Factory>()
-        val tokenStore = mockk<TokenStore>()
-        val tokenRefresher = mockk<TokenRefresher>()
-        val first = factory.create(tokenStore, tokenRefresher)
-        val second = factory.create(tokenStore, tokenRefresher)
-        val firstClient = first.client
-        val secondClient = second.client
+        val first = factory.create(mockk(), mockk())
+        val second = factory.create(mockk(), mockk())
+        val firstClient = first.consumer.client
+        val secondClient = second.consumer.client
         try {
-            assertSame(firstClient, first.client)
+            assertSame(firstClient, first.consumer.client)
             assertNotSame(firstClient, secondClient)
         } finally {
             firstClient.close()
@@ -33,14 +33,17 @@ class ReverbApiModuleTest {
 
     @DependencyGraph(AppScope::class)
     interface TestGraph : ViewModelGraph {
-        val client: HttpClient
+        val consumer: ClientConsumer
 
         @DependencyGraph.Factory
         fun interface Factory {
             fun create(
-                @Provides tokenStore: TokenStore,
-                @Provides tokenRefresher: TokenRefresher
+                @Provides authRepository: AuthRepository,
+                @Provides sessionGraphOwner: SessionGraphOwner
             ): TestGraph
         }
+
+        @Inject
+        class ClientConsumer(val client: HttpClient)
     }
 }

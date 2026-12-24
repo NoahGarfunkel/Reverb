@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.reverb.data.DataAccessException
 import com.example.reverb.data.model.Post
 import com.example.reverb.data.repository.PostRepository
-import dev.zacsweers.metro.AppScope
+import com.example.reverb.data.session.SessionScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
@@ -30,7 +30,7 @@ data class FeedUiState(
 
 @Inject
 @ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@ContributesIntoMap(SessionScope::class)
 class FeedViewModel(
     private val postRepository: PostRepository
 ) : ViewModel() {

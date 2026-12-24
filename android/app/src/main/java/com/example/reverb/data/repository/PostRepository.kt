@@ -3,7 +3,7 @@ package com.example.reverb.data.repository
 import com.example.reverb.data.model.CreatePostRequest
 import com.example.reverb.data.model.Post
 import com.example.reverb.data.network.networkRequest
-import dev.zacsweers.metro.AppScope
+import com.example.reverb.data.session.SessionScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-@SingleIn(AppScope::class)
+@SingleIn(SessionScope::class)
 @Inject
 class PostRepository(
     private val client: HttpClient

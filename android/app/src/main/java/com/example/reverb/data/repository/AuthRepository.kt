@@ -6,6 +6,7 @@ import com.example.reverb.data.RegistrationFailure
 import com.example.reverb.data.model.AccessTokenResponse
 import com.example.reverb.data.model.LoginRequest
 import com.example.reverb.data.model.RegistrationRequest
+import com.example.reverb.data.model.TokenPair
 import com.example.reverb.data.model.ValidationProblem
 import com.example.reverb.data.network.networkRequest
 import com.example.reverb.data.storage.TokenStore
@@ -15,28 +16,23 @@ import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
-import io.ktor.client.plugins.auth.AuthCircuitBreaker
-import io.ktor.client.plugins.auth.clearAuthTokens
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import kotlinx.coroutines.flow.Flow
+import kotlin.uuid.Uuid
 
 @SingleIn(AppScope::class)
 @Inject
 class AuthRepository(
-    private val client: HttpClient,
+    private val authenticationClient: HttpClient,
     private val tokenStore: TokenStore
 ) {
-    val isSignedIn: Flow<Boolean> = tokenStore.hasAccessToken
-
     suspend fun register(username: String, password: String) {
         val tokens = networkRequest {
             try {
-                client.post("auth/register") {
-                    attributes.put(AuthCircuitBreaker, Unit)
+                authenticationClient.post("auth/register") {
                     contentType(ContentType.Application.Json)
                     setBody(RegistrationRequest(username, password))
                 }.body<AccessTokenResponse>()
@@ -57,14 +53,13 @@ class AuthRepository(
                 throw InvalidRegistrationException(failures)
             }
         }
-        saveTokens(tokens)
+        saveSessionCredentials(tokens)
     }
 
     suspend fun login(username: String, password: String) {
         val tokens = networkRequest {
             try {
-                client.post("auth/login") {
-                    attributes.put(AuthCircuitBreaker, Unit)
+                authenticationClient.post("auth/login") {
                     contentType(ContentType.Application.Json)
                     setBody(LoginRequest(username, password))
                 }.body<AccessTokenResponse>()
@@ -75,17 +70,16 @@ class AuthRepository(
                 throw exception
             }
         }
-
-        saveTokens(tokens)
-    }
-
-    private suspend fun saveTokens(tokens: AccessTokenResponse) {
-        tokenStore.save(tokens.accessToken, tokens.refreshToken)
-        client.clearAuthTokens()
+        saveSessionCredentials(tokens)
     }
 
     suspend fun signOut() {
-        tokenStore.clear()
-        client.clearAuthTokens()
+        tokenStore.clearSessionCredentials()
+    }
+
+    private suspend fun saveSessionCredentials(tokens: AccessTokenResponse) {
+
+        val sessionId = Uuid.random().toString()
+        tokenStore.saveSessionCredentials(sessionId, TokenPair(tokens.accessToken, tokens.refreshToken))
     }
 }

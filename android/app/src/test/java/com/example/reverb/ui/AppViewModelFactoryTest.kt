@@ -15,8 +15,8 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import com.example.reverb.data.repository.AuthRepository
-import com.example.reverb.data.repository.PostRepository
-import com.example.reverb.data.repository.ProfileRepository
+import com.example.reverb.data.session.SessionGraph
+import com.example.reverb.data.session.SessionGraphOwner
 import com.example.reverb.testing.MainDispatcherExtension
 import com.example.reverb.ui.auth.signin.SignInViewModel
 import com.example.reverb.ui.auth.signup.SignUpViewModel
@@ -33,47 +33,63 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
-import kotlinx.coroutines.flow.MutableStateFlow
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.config
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 @ExtendWith(MainDispatcherExtension::class)
 class AppViewModelFactoryTest {
     private lateinit var owner: TestOwner
-    private lateinit var provider: ViewModelProvider
+    private lateinit var appViewModelProvider: ViewModelProvider
+    private lateinit var sessionViewModelProvider: ViewModelProvider
+    private lateinit var sessionGraph: SessionGraph
 
     @BeforeEach
     fun setUp() {
         mockkConstructor(Bundle::class)
         every { anyConstructed<Bundle>().containsKey(any()) } returns false
         val auth = mockk<AuthRepository>()
-        val posts = mockk<PostRepository>()
-        val profiles = mockk<ProfileRepository>()
-        every { posts.feed } returns MutableStateFlow(emptyList())
-        every { posts.profilePosts } returns MutableStateFlow(emptyList())
-        every { profiles.profile } returns MutableStateFlow(null)
-        val factory = createGraphFactory<TestGraph.Factory>()
-            .create(auth, posts, profiles)
-            .metroViewModelFactory
+        val sessionGraphOwner = mockk<SessionGraphOwner>()
+        every { sessionGraphOwner.activeSession } returns emptyFlow()
+        val graph = createGraphFactory<TestGraph.Factory>().create(auth, sessionGraphOwner)
+        val factory = graph.metroViewModelFactory
+        sessionGraph = graph.sessionGraphFactory.create(profileClient())
         owner = TestOwner()
-        provider = owner.provider(factory)
+        appViewModelProvider = owner.provider(factory)
+        sessionViewModelProvider = owner.provider(sessionGraph.sessionViewModelFactory)
     }
 
     @AfterEach
     fun tearDown() {
         if (::owner.isInitialized) owner.viewModelStore.clear()
+        if (::sessionGraph.isInitialized) sessionGraph.cancelAndCloseClient()
         unmockkConstructor(Bundle::class)
     }
 
     @Test
     fun `factory creates every ordinary view model`() {
-        provider[SessionViewModel::class]
-        provider[SignInViewModel::class]
-        provider[FeedViewModel::class]
-        provider[ProfileViewModel::class]
+        appViewModelProvider[SessionViewModel::class]
+        appViewModelProvider[SignInViewModel::class]
+        sessionViewModelProvider[FeedViewModel::class]
+        sessionViewModelProvider[ProfileViewModel::class]
     }
 
     @Test
@@ -83,23 +99,94 @@ class AppViewModelFactoryTest {
         val profileHandle = owner.savedStateHandle("profile")
         profileHandle["profileDraftInitialized"] = true
 
-        provider["signup", SignUpViewModel::class]
-        provider["post", CreatePostViewModel::class]
-        val editProfile = provider["profile", EditProfileViewModel::class]
+        appViewModelProvider["signup", SignUpViewModel::class]
+        sessionViewModelProvider["post", CreatePostViewModel::class]
+        val editProfile = sessionViewModelProvider["profile", EditProfileViewModel::class]
 
         assertTrue(signUpHandle.keys().contains("${SignUpViewModel::class.qualifiedName}.username"))
         assertTrue(postHandle.keys().contains("${CreatePostViewModel::class.qualifiedName}.body"))
         assertTrue(editProfile.uiState.value.isProfileLoaded)
     }
 
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun `session factories use distinct repositories and never initialize drafts from another session`() = runTest {
+        val graph = createGraphFactory<TestGraph.Factory>().create(mockk(), mockk())
+        val other = graph.sessionGraphFactory.create(profileClient("Other"))
+        try {
+            val first = sessionViewModelProvider["first", EditProfileViewModel::class]
+            advanceUntilIdle()
+            val sameSession = sessionViewModelProvider["same-session", EditProfileViewModel::class]
+            val second = owner.provider(other.sessionViewModelFactory)["second", EditProfileViewModel::class]
+
+            assertEquals("Sam", first.displayName.text.toString())
+            assertEquals("Sam", sameSession.displayName.text.toString())
+            assertEquals("", second.displayName.text.toString())
+            advanceUntilIdle()
+            assertEquals("Other", second.displayName.text.toString())
+        } finally {
+            other.cancelAndCloseClient()
+        }
+    }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun `feed caches do not cross session factories`() = runTest {
+        val graph = createGraphFactory<TestGraph.Factory>().create(mockk(), mockk())
+        val firstGraph = graph.sessionGraphFactory.create(feedClient("first"))
+        val secondGraph = graph.sessionGraphFactory.create(feedClient("second"))
+        try {
+            val first = owner.provider(firstGraph.sessionViewModelFactory)["feed-first", FeedViewModel::class]
+            backgroundScope.launch { first.uiState.collect {} }
+            advanceUntilIdle()
+            assertEquals("first", first.uiState.value.posts.single().username)
+
+            val second = owner.provider(secondGraph.sessionViewModelFactory)["feed-second", FeedViewModel::class]
+            assertTrue(second.uiState.value.posts.isEmpty())
+            backgroundScope.launch { second.uiState.collect {} }
+            advanceUntilIdle()
+            assertEquals("second", second.uiState.value.posts.single().username)
+        } finally {
+            firstGraph.cancelAndCloseClient()
+            secondGraph.cancelAndCloseClient()
+        }
+    }
+
+    private fun profileClient(displayName: String = "Sam") = HttpClient(MockEngine.config {
+        dispatcher = StandardTestDispatcher()
+        addHandler {
+            respond(
+                """{"username":"sam","postCount":1,"displayName":"$displayName","bio":"bio"}""",
+                HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+    }) {
+        install(ContentNegotiation) { json() }
+    }
+
+    private fun feedClient(username: String) = HttpClient(MockEngine.config {
+        dispatcher = StandardTestDispatcher()
+        addHandler {
+            respond(
+                """[{"id":"1","authorId":"1","username":"$username","createdAt":"2026-01-01T00:00:00Z","body":"post","likes":0}]""",
+                HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+    }) {
+        install(ContentNegotiation) { json() }
+    }
+
     @DependencyGraph(AppScope::class)
     interface TestGraph : ViewModelGraph {
+        val sessionGraphFactory: SessionGraph.Factory
+
         @DependencyGraph.Factory
         fun interface Factory {
             fun create(
                 @Provides authRepository: AuthRepository,
-                @Provides postRepository: PostRepository,
-                @Provides profileRepository: ProfileRepository
+                @Provides sessionGraphOwner: SessionGraphOwner
             ): TestGraph
         }
     }
