@@ -14,15 +14,23 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
+import kotlinx.coroutines.withContext
 
 @SingleIn(SessionScope::class)
 @Inject
 class PostRepository(
     private val client: HttpClient
 ) {
+    private var feedRefresh: Job? = null
+    private var profilePostsRefresh: Job? = null
     private val _feed = MutableStateFlow<List<Post>>(emptyList())
     val feed = _feed.asStateFlow()
     private val _profilePosts = MutableStateFlow<List<Post>>(emptyList())
@@ -35,30 +43,43 @@ class PostRepository(
             }.body()
         }
 
-    suspend fun refreshProfilePosts() {
-        _profilePosts.value = networkRequest {
-            client.get("posts/me").body<List<Post>>()
+    suspend fun refreshProfilePosts() = withContext(Dispatchers.Main.immediate) {
+        profilePostsRefresh?.cancel()
+        val job = currentCoroutineContext().job
+        profilePostsRefresh = job
+        try {
+            val posts = networkRequest { client.get("posts/me").body<List<Post>>() }
+            ensureActive()
+            _profilePosts.value = posts
+        } finally {
+            if (profilePostsRefresh === job) profilePostsRefresh = null
         }
     }
 
-    suspend fun refreshFeed() {
-        _feed.value = getPosts()
+    suspend fun refreshFeed() = withContext(Dispatchers.Main.immediate) {
+        feedRefresh?.cancel()
+        val job = currentCoroutineContext().job
+        feedRefresh = job
+        try {
+            val posts = getPosts()
+            ensureActive()
+            _feed.value = posts
+        } finally {
+            if (feedRefresh === job) feedRefresh = null
+        }
     }
 
-    suspend fun createPost(body: String): Post {
+    suspend fun createPost(body: String): Post = withContext(Dispatchers.Main.immediate) {
         val post = networkRequest {
             client.post("posts") {
                 contentType(ContentType.Application.Json)
                 setBody(CreatePostRequest(body))
             }.body<Post>()
         }
-        _feed.update { posts ->
-            (listOf(post) + posts).distinctBy { it.id }
-        }
-        _profilePosts.update { posts ->
-            (listOf(post) + posts).distinctBy { it.id }
-        }
-
-        return post
+        feedRefresh?.cancel()
+        profilePostsRefresh?.cancel()
+        _feed.update { posts -> (listOf(post) + posts).distinctBy { it.id } }
+        _profilePosts.update { posts -> (listOf(post) + posts).distinctBy { it.id } }
+        post
     }
 }

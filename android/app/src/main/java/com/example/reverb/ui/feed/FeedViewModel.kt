@@ -9,12 +9,16 @@ import com.example.reverb.data.session.SessionScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 private data class FeedLoadState(
@@ -35,6 +39,7 @@ class FeedViewModel(
     private val postRepository: PostRepository
 ) : ViewModel() {
     private val _loadState = MutableStateFlow(FeedLoadState())
+    private var refreshJob: Job? = null
     val uiState: StateFlow<FeedUiState> =
         combine(_loadState, postRepository.feed) { loadState, posts ->
             FeedUiState(
@@ -53,19 +58,25 @@ class FeedViewModel(
     }
 
     fun loadPosts() {
-        viewModelScope.launch {
-            if (_loadState.value.isLoading) return@launch
+        refreshJob?.cancel()
+        _loadState.update { it.copy(isLoading = true, errorMessage = null) }
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            val currentJob = currentCoroutineContext().job
             try {
-                _loadState.update { it.copy(isLoading = true, errorMessage = null) }
                 postRepository.refreshFeed()
             } catch (_: DataAccessException) {
                 _loadState.update {
                     it.copy(errorMessage = "Couldn’t load posts. Pull down to try again.")
                 }
             } finally {
-                _loadState.update { it.copy(isLoading = false) }
+                if (refreshJob === currentJob) {
+                    refreshJob = null
+                    _loadState.update { it.copy(isLoading = false) }
+                }
             }
         }
+        refreshJob = job
+        job.start()
     }
 
     fun clearError() {

@@ -11,12 +11,16 @@ import com.example.reverb.data.session.SessionScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 private data class ProfileLoadState(
@@ -44,6 +48,8 @@ class ProfileViewModel(
     private val profileRepository: ProfileRepository
 ) : ViewModel() {
     private val _loadState = MutableStateFlow(ProfileLoadState())
+    private var profileRefreshJob: Job? = null
+    private var postsRefreshJob: Job? = null
     val uiState: StateFlow<ProfileUiState> =
         combine(_loadState, profileRepository.profile, postRepository.profilePosts) { loadState, profile, posts ->
             ProfileUiState(
@@ -70,27 +76,32 @@ class ProfileViewModel(
     }
 
     private fun loadProfileInfo() {
-        viewModelScope.launch {
-            if (_loadState.value.isProfileLoading) return@launch
-
-            _loadState.update { it.copy(isProfileLoading = true) }
+        profileRefreshJob?.cancel()
+        _loadState.update { it.copy(isProfileLoading = true) }
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            val currentJob = currentCoroutineContext().job
             try {
-                profileRepository.getAuthenticatedUserProfile()
+                profileRepository.refreshAuthenticatedUserProfile()
             } catch (_: DataAccessException) {
                 _loadState.update {
                     it.copy(errorMessage = "We couldn’t load your profile. Pull down to try again.")
                 }
             } finally {
-                _loadState.update { it.copy(isProfileLoading = false) }
+                if (profileRefreshJob === currentJob) {
+                    profileRefreshJob = null
+                    _loadState.update { it.copy(isProfileLoading = false) }
+                }
             }
         }
+        profileRefreshJob = job
+        job.start()
     }
 
     private fun loadPosts() {
-        viewModelScope.launch {
-            if (_loadState.value.isPostsLoading) return@launch
-
-            _loadState.update { it.copy(isPostsLoading = true) }
+        postsRefreshJob?.cancel()
+        _loadState.update { it.copy(isPostsLoading = true) }
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            val currentJob = currentCoroutineContext().job
             try {
                 postRepository.refreshProfilePosts()
             } catch (_: DataAccessException) {
@@ -98,9 +109,14 @@ class ProfileViewModel(
                     it.copy(errorMessage = "We couldn’t load your posts. Pull down to try again.")
                 }
             } finally {
-                _loadState.update { it.copy(isPostsLoading = false) }
+                if (postsRefreshJob === currentJob) {
+                    postsRefreshJob = null
+                    _loadState.update { it.copy(isPostsLoading = false) }
+                }
             }
         }
+        postsRefreshJob = job
+        job.start()
     }
 
     fun clearError() {

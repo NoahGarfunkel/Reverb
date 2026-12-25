@@ -58,7 +58,6 @@ public class PostsRepository(ReverbDbContext dbContext, ILookupNormalizer normal
     private static async Task<IReadOnlyList<Post>> LoadPostsAsync(IQueryable<PostEntity> posts, CancellationToken cancellationToken) =>
         await posts
             .OrderByDescending(post => post.CreatedAt)
-            .ThenByDescending(post => post.Id)
             .Select(post => new Post(post.PostGuid, post.Author.Id, post.Author.UserName!, post.CreatedAt, post.Body, post.LikedByUsers.Count))
             .ToListAsync(cancellationToken);
 }
