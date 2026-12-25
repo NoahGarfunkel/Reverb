@@ -1,5 +1,6 @@
 package com.example.reverb.ui.createpost
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +38,7 @@ fun CreatePostRoute(onBack: () -> Unit, onPostCreated: () -> Unit) {
     val viewModel: CreatePostViewModel = assistedMetroViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    BackHandler(enabled = uiState.isLoading || uiState.postCreated) {}
     LaunchedEffect(uiState.postCreated) {
         if (uiState.postCreated) onPostCreated()
     }
@@ -57,7 +59,11 @@ private fun CreatePostScreen(
             .verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        BackHeader(title = "Create post", onBack = onBack)
+        BackHeader(
+            title = "Create post",
+            onBack = onBack,
+            backEnabled = !uiState.isLoading && !uiState.postCreated
+        )
         OutlinedTextField(
             state = body,
             enabled = !uiState.isLoading,
