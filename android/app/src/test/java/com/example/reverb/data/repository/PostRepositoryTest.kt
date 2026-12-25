@@ -27,8 +27,8 @@ import kotlin.test.assertTrue
 
 @ExtendWith(MainDispatcherExtension::class)
 class PostRepositoryTest {
-    private fun post(id: String) =
-        """{"id":"$id","authorId":"author","username":"sam","createdAt":"2025-01-01T00:00:00Z","body":"$id","likes":0}"""
+    private fun post(id: String, body: String = id) =
+        """{"id":"$id","authorId":"author","username":"sam","createdAt":"2025-01-01T00:00:00Z","body":"$body","likes":0}"""
 
     @Test
     fun `newer feed refresh cancels older one without cancelling profile refresh`() = runTest {
@@ -90,7 +90,7 @@ class PostRepositoryTest {
                 val body = when {
                     request.method == HttpMethod.Post -> post("created")
                     request.url.encodedPath == "/posts/me" -> {
-                        if (++profileReads == 1) "[${post("created")},${post("profile")}]"
+                        if (++profileReads == 1) "[${post("profile")},${post("created", "stale")}]"
                         else {
                             profileStarted.complete(Unit)
                             withContext(NonCancellable) { release.await() }
@@ -98,7 +98,7 @@ class PostRepositoryTest {
                         }
                     }
                     else -> {
-                        if (++feedReads == 1) "[${post("created")},${post("feed")}]"
+                        if (++feedReads == 1) "[${post("feed")}]"
                         else {
                             feedStarted.complete(Unit)
                             withContext(NonCancellable) { release.await() }
@@ -117,20 +117,22 @@ class PostRepositoryTest {
             val repository = PostRepository(client)
             repository.refreshFeed()
             repository.refreshProfilePosts()
+            val existingFeedPost = repository.feed.value.single()
+            val existingProfilePost = repository.profilePosts.value.first()
             val feedRefresh = async { repository.refreshFeed() }
             val profileRefresh = async { repository.refreshProfilePosts() }
             feedStarted.await()
             profileStarted.await()
-            repository.createPost("created")
-            assertEquals(listOf("created", "feed"), repository.feed.value.map { it.id })
-            assertEquals(listOf("created", "profile"), repository.profilePosts.value.map { it.id })
+            val createdPost = repository.createPost("created")
+            assertEquals(listOf(createdPost, existingFeedPost), repository.feed.value)
+            assertEquals(listOf(createdPost, existingProfilePost), repository.profilePosts.value)
             release.complete(Unit)
             feedRefresh.join()
             profileRefresh.join()
             assertTrue(feedRefresh.isCancelled)
             assertTrue(profileRefresh.isCancelled)
-            assertEquals(listOf("created", "feed"), repository.feed.value.map { it.id })
-            assertEquals(listOf("created", "profile"), repository.profilePosts.value.map { it.id })
+            assertEquals(listOf(createdPost, existingFeedPost), repository.feed.value)
+            assertEquals(listOf(createdPost, existingProfilePost), repository.profilePosts.value)
         } finally {
             client.close()
         }
