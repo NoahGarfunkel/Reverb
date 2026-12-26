@@ -127,7 +127,8 @@ class SignUpViewModel(
             val errorMessage = when (exception.failure) {
                 DataAccessFailure.Connectivity ->
                     "We couldn’t reach Reverb. Check your connection and try again."
-                DataAccessFailure.General -> "We couldn’t complete sign up. Please try again."
+                DataAccessFailure.General,
+                DataAccessFailure.OutcomeUnknown -> "We couldn’t complete sign up. Please try again."
             }
             _uiState.update { it.copy(errorMessage = errorMessage) }
         } finally {

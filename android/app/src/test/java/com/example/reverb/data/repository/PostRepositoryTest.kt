@@ -1,7 +1,14 @@
 package com.example.reverb.data.repository
 
 import com.example.reverb.data.DataAccessException
+import com.example.reverb.data.DataAccessFailure
+import com.example.reverb.data.model.TokenPair
+import com.example.reverb.data.network.KtorBearerTokenRefresher
+import com.example.reverb.data.network.SessionApiClientFactory
+import com.example.reverb.data.storage.TokenStore
 import com.example.reverb.testing.MainDispatcherExtension
+import io.mockk.coEvery
+import io.mockk.mockk
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.config
 import io.ktor.client.engine.mock.MockEngine
@@ -19,6 +26,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.io.IOException
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import kotlin.test.assertEquals
@@ -196,12 +204,138 @@ class PostRepositoryTest {
             val repository = PostRepository(client)
             val refresh = async { repository.refreshFeed() }
             started.await()
-            assertFailsWith<DataAccessException> { repository.createPost("failed") }
+            val exception = assertFailsWith<DataAccessException> { repository.createPost("failed") }
+            assertEquals(DataAccessFailure.OutcomeUnknown, exception.failure)
             release.complete(Unit)
             refresh.await()
             assertEquals(listOf("server"), repository.feed.value.map { it.id })
         } finally {
             client.close()
+        }
+    }
+
+    @Test
+    fun `client request failure uses the shared general mapping`() = runTest {
+        var requests = 0
+        val client = HttpClient(MockEngine.config {
+            dispatcher = StandardTestDispatcher(testScheduler)
+            addHandler {
+                requests++
+                respond("", HttpStatusCode.BadRequest)
+            }
+        }) {
+            install(ContentNegotiation) { json() }
+            defaultRequest { url("https://example.test/") }
+            expectSuccess = true
+        }
+        try {
+            val exception = assertFailsWith<DataAccessException> {
+                PostRepository(client).createPost("hello")
+            }
+            assertEquals(DataAccessFailure.General, exception.failure)
+            assertEquals(1, requests)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `feed read uses the shared connectivity mapping`() = runTest {
+        val client = HttpClient(MockEngine { throw IOException("response lost") }) {
+            defaultRequest { url("https://example.test/") }
+        }
+        try {
+            val exception = assertFailsWith<DataAccessException> { PostRepository(client).getPosts() }
+            assertEquals(DataAccessFailure.Connectivity, exception.failure)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `creation refreshes expired token and replays after unauthorized response`() = runTest {
+        var tokens = TokenPair("old", "old-refresh")
+        val tokenStore = mockk<TokenStore>()
+        coEvery { tokenStore.getSessionTokens("A") } coAnswers { tokens }
+        coEvery { tokenStore.saveSessionTokens("A", any(), any()) } coAnswers {
+            val expected = secondArg<TokenPair>()
+            if (tokens != expected) false else {
+                tokens = thirdArg()
+                true
+            }
+        }
+        val authorizations = mutableListOf<String?>()
+        var refreshes = 0
+        val engine = MockEngine.config {
+            dispatcher = StandardTestDispatcher(testScheduler)
+            addHandler { request ->
+                when (request.url.encodedPath) {
+                    "/auth/refresh" -> {
+                        refreshes++
+                        respond(
+                            """{"tokenType":"Bearer","accessToken":"new","expiresIn":3600,"refreshToken":"new-refresh"}""",
+                            HttpStatusCode.OK,
+                            headersOf(HttpHeaders.ContentType, "application/json")
+                        )
+                    }
+                    "/posts" -> {
+                        val authorization = request.headers[HttpHeaders.Authorization]
+                        authorizations += authorization
+                        when (authorization) {
+                            "Bearer old" -> respond("", HttpStatusCode.Unauthorized)
+                            "Bearer new" ->
+                                respond(post("created"), HttpStatusCode.Created, headersOf(HttpHeaders.ContentType, "application/json"))
+                            else -> error("Unexpected authorization: $authorization")
+                        }
+                    }
+                    else -> error("Unexpected path: ${request.url.encodedPath}")
+                }
+            }
+
+        }
+        val client = SessionApiClientFactory(tokenStore, KtorBearerTokenRefresher(tokenStore), engine).create("A")
+        try {
+            val repository = PostRepository(client)
+            val created = repository.createPost("hello")
+
+            assertEquals("created", created.id)
+            assertEquals(listOf<String?>("Bearer old", "Bearer new"), authorizations)
+            assertEquals(1, refreshes)
+            assertEquals(listOf(created), repository.feed.value)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `authenticated creation does not retry transport or conversion failures`() = runTest {
+        for (responseLost in listOf(false, true)) {
+            val tokenStore = mockk<TokenStore>()
+            coEvery { tokenStore.getSessionTokens("A") } returns TokenPair("access", "refresh")
+            var requests = 0
+            val engine = MockEngine.config {
+                dispatcher = StandardTestDispatcher(testScheduler)
+                addHandler { request ->
+                    requests++
+                    assertEquals("/posts", request.url.encodedPath)
+                    assertEquals("Bearer access", request.headers[HttpHeaders.Authorization])
+                    if (responseLost) throw IOException("connection lost")
+                    respond("invalid response", HttpStatusCode.Created, headersOf(HttpHeaders.ContentType, "application/json"))
+                }
+            }
+            val client = SessionApiClientFactory(tokenStore, KtorBearerTokenRefresher(tokenStore), engine).create("A")
+            try {
+                val exception = assertFailsWith<DataAccessException> {
+                    PostRepository(client).createPost("hello")
+                }
+                assertEquals(
+                    if (responseLost) DataAccessFailure.Connectivity else DataAccessFailure.General,
+                    exception.failure
+                )
+                assertEquals(1, requests)
+            } finally {
+                client.close()
+            }
         }
     }
 }

@@ -5,17 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.reverb.ui.components.SnackbarQueue
 import com.example.reverb.ui.navigation.signedin.SignedInNavigation
 import com.example.reverb.ui.navigation.signedout.SignedOutNavigation
 
@@ -26,27 +24,14 @@ fun ReverbApp(
     sessionStatus: SessionStatus,
     uiState: SessionUiState,
     onSignOut: () -> Unit,
-    onErrorSnackbarFinished: () -> Unit
+    onSignOutErrorConsumed: () -> Unit
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
     val signedInContentStateHolder = rememberSaveableStateHolder()
-
-    LaunchedEffect(uiState.errorMessage) {
-        val message = uiState.errorMessage
-        if (message != null) {
-            snackbarHostState.showSnackbar(
-                message = message,
-                withDismissAction = true,
-                duration = SnackbarDuration.Long
-            )
-            onErrorSnackbarFinished()
-        }
-    }
 
     when (sessionStatus) {
         SessionStatus.Loading -> Unit
         SessionStatus.Error -> {
-            Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+            Scaffold { padding ->
                 Column(
                     modifier = Modifier.fillMaxSize().padding(padding),
                     verticalArrangement = Arrangement.Center,
@@ -58,16 +43,24 @@ fun ReverbApp(
         }
         SessionStatus.SignedIn -> {
             signedInContentStateHolder.SaveableStateProvider(SIGNED_IN_CONTENT_KEY) {
+                val snackbarQueue = rememberSaveable(saver = SnackbarQueue.Saver) { SnackbarQueue() }
+                LaunchedEffect(uiState.signOutErrorMessage) {
+                    uiState.signOutErrorMessage?.let { message ->
+                        snackbarQueue.enqueue(message)
+                        onSignOutErrorConsumed()
+                    }
+                }
+
                 SignedInNavigation(
                     onSignOut = onSignOut,
-                    snackbarHost = { SnackbarHost(snackbarHostState) }
+                    snackbarQueue = snackbarQueue
                 )
             }
         }
         SessionStatus.SignedOut -> {
             SideEffect { signedInContentStateHolder.removeState(SIGNED_IN_CONTENT_KEY) }
 
-            Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+            Scaffold { padding ->
                 SignedOutNavigation(modifier = Modifier.padding(padding))
             }
         }

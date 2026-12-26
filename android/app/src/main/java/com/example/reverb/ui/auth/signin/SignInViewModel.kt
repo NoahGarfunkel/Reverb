@@ -48,7 +48,8 @@ class SignInViewModel(
                 val errorMessage = when (exception.failure) {
                     DataAccessFailure.Connectivity ->
                         "We couldn’t reach Reverb. Check your connection and try again."
-                    DataAccessFailure.General -> "We couldn’t sign you in. Please try again."
+                    DataAccessFailure.General,
+                    DataAccessFailure.OutcomeUnknown -> "We couldn’t sign you in. Please try again."
                 }
                 _uiState.update { it.copy(errorMessage = errorMessage) }
             } finally {

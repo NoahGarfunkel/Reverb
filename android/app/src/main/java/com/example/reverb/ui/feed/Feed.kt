@@ -14,8 +14,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -30,21 +28,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.example.reverb.ui.navigation.signedin.Feed
-import com.example.reverb.ui.navigation.signedin.NavigationLayout
+import com.example.reverb.ui.navigation.signedin.NavigationScaffold
 import com.example.reverb.ui.preview.previewPosts
 import com.example.reverb.ui.theme.ContentMaxWidth
 import com.example.reverb.ui.theme.ReverbTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
-fun FeedRoute(onCreatePost: () -> Unit) {
+fun FeedRoute(onCreatePost: () -> Unit, onShowMessage: (String) -> Unit) {
     val viewModel: FeedViewModel = metroViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { message ->
+            onShowMessage(message)
+            viewModel.clearError()
+        }
+    }
 
     FeedScreen(
         uiState = uiState,
         onRefresh = viewModel::loadPosts,
-        onErrorSnackbarFinished = viewModel::clearError,
         onCreatePost = onCreatePost
     )
 }
@@ -53,25 +57,9 @@ fun FeedRoute(onCreatePost: () -> Unit) {
 private fun FeedScreen(
     uiState: FeedUiState,
     onRefresh: () -> Unit,
-    onErrorSnackbarFinished: () -> Unit,
     onCreatePost: () -> Unit
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(uiState.errorMessage) {
-        val message = uiState.errorMessage
-        if (message != null) {
-            snackbarHostState.showSnackbar(
-                message = message,
-                withDismissAction = true,
-                duration = SnackbarDuration.Long
-            )
-            onErrorSnackbarFinished()
-        }
-    }
-
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = onCreatePost) {
                 Icon(Icons.Default.Add, contentDescription = "Create post")
@@ -117,21 +105,21 @@ private fun FeedScreen(
 @Composable
 private fun FeedScreenPreview() {
     ReverbTheme {
-        NavigationLayout(
+        val snackbarHostState = remember { SnackbarHostState() }
+        NavigationScaffold(
             entries = listOf(NavEntry<NavKey>(Feed) {
                 FeedScreen(
                     uiState = FeedUiState(posts = previewPosts()),
                     onRefresh = {},
-                    onErrorSnackbarFinished = {},
                     onCreatePost = {}
                 )
             }),
             selectedDestination = Feed,
             showBottomBar = true,
+            snackbarHostState = snackbarHostState,
             onFeedClick = {},
             onProfileClick = {},
-            onBack = {},
-            snackbarHost = {}
+            onBack = {}
         )
     }
 }
@@ -143,7 +131,6 @@ private fun FeedScreenLoadingPreview() {
         FeedScreen(
             uiState = FeedUiState(isLoading = true),
             onRefresh = {},
-            onErrorSnackbarFinished = {},
             onCreatePost = {}
         )
     }
@@ -159,7 +146,6 @@ private fun FeedScreenErrorPreview() {
                 errorMessage = "Couldn’t load posts. Pull down to try again."
             ),
             onRefresh = {},
-            onErrorSnackbarFinished = {},
             onCreatePost = {}
         )
     }

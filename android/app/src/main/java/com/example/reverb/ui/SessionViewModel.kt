@@ -24,7 +24,7 @@ sealed interface SessionState {
 }
 
 data class SessionUiState(
-    val errorMessage: String? = null
+    val signOutErrorMessage: String? = null
 )
 
 @Inject
@@ -62,18 +62,18 @@ class SessionViewModel(
         viewModelScope.launch {
             if (isSigningOut) return@launch
             isSigningOut = true
-            _uiState.update { it.copy(errorMessage = null) }
+            _uiState.update { it.copy(signOutErrorMessage = null) }
             try {
                 authRepository.signOut()
             } catch (_: DataAccessException) {
-                _uiState.update { it.copy(errorMessage = "We couldn’t sign you out. Please try again.") }
+                _uiState.update { it.copy(signOutErrorMessage = "We couldn’t sign you out. Please try again.") }
             } finally {
                 isSigningOut = false
             }
         }
     }
 
-    fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+    fun clearSignOutError() {
+        _uiState.update { it.copy(signOutErrorMessage = null) }
     }
 }

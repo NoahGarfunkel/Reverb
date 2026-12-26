@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
                             sessionStatus = sessionStatus,
                             uiState = uiState,
                             onSignOut = sessionViewModel::signOut,
-                            onErrorSnackbarFinished = sessionViewModel::clearError
+                            onSignOutErrorConsumed = sessionViewModel::clearSignOutError
                         )
                     }
                 }

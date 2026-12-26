@@ -87,7 +87,8 @@ class EditProfileViewModel(
                 val errorMessage = when (exception.failure) {
                     DataAccessFailure.Connectivity ->
                         "We couldn’t reach Reverb. Check your connection and try again."
-                    DataAccessFailure.General -> "We couldn’t load your profile. Try again."
+                    DataAccessFailure.General,
+                    DataAccessFailure.OutcomeUnknown -> "We couldn’t load your profile. Try again."
                 }
                 _uiState.update { it.copy(errorMessage = errorMessage) }
             } finally {
@@ -112,7 +113,8 @@ class EditProfileViewModel(
                 val errorMessage = when (exception.failure) {
                     DataAccessFailure.Connectivity ->
                         "We couldn’t reach Reverb. Check your connection and try again."
-                    DataAccessFailure.General -> "We couldn’t save your profile. Try again."
+                    DataAccessFailure.General,
+                    DataAccessFailure.OutcomeUnknown -> "We couldn’t save your profile. Try again."
                 }
                 _uiState.update { it.copy(errorMessage = errorMessage) }
             } finally {

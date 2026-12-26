@@ -2,7 +2,8 @@ package com.example.reverb.data
 
 internal enum class DataAccessFailure {
     Connectivity,
-    General
+    General,
+    OutcomeUnknown
 }
 
 internal class DataAccessException(

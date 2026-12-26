@@ -1,6 +1,7 @@
 package com.example.reverb.data.repository
 
 import com.example.reverb.data.DataAccessException
+import com.example.reverb.data.DataAccessFailure
 import com.example.reverb.testing.MainDispatcherExtension
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.config
@@ -127,7 +128,10 @@ class ProfileRepositoryTest {
             val repository = ProfileRepository(client)
             val read = async { repository.refreshAuthenticatedUserProfile() }
             started.await()
-            assertFailsWith<DataAccessException> { repository.updateAuthenticatedUserProfile("saved", "") }
+            val exception = assertFailsWith<DataAccessException> {
+                repository.updateAuthenticatedUserProfile("saved", "")
+            }
+            assertEquals(DataAccessFailure.OutcomeUnknown, exception.failure)
             release.complete(Unit)
             assertEquals("loaded", read.await().displayName)
         } finally {

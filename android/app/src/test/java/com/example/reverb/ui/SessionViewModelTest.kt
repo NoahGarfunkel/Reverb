@@ -51,11 +51,11 @@ class SessionViewModelTest {
 
         viewModel.signOut()
         runCurrent()
-        assertEquals("We couldn’t sign you out. Please try again.", viewModel.uiState.value.errorMessage)
+        assertEquals("We couldn’t sign you out. Please try again.", viewModel.uiState.value.signOutErrorMessage)
         assertEquals(SessionState.SignedIn(activeSession), viewModel.sessionState.value)
 
-        viewModel.clearError()
-        assertNull(viewModel.uiState.value.errorMessage)
+        viewModel.clearSignOutError()
+        assertNull(viewModel.uiState.value.signOutErrorMessage)
     }
 
     @Test
@@ -72,7 +72,7 @@ class SessionViewModelTest {
         runCurrent()
 
         assertEquals(SessionState.SignedOut, viewModel.sessionState.value)
-        assertNull(viewModel.uiState.value.errorMessage)
+        assertNull(viewModel.uiState.value.signOutErrorMessage)
     }
 
     @Test

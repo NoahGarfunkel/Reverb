@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
+private const val PROFILE_LOAD_ERROR =
+    "We couldn’t load all your profile information. Pull down to try again."
+
 private data class ProfileLoadState(
     val errorMessage: String? = null,
     val isProfileLoading: Boolean = false,
@@ -83,9 +86,7 @@ class ProfileViewModel(
             try {
                 profileRepository.refreshAuthenticatedUserProfile()
             } catch (_: DataAccessException) {
-                _loadState.update {
-                    it.copy(errorMessage = "We couldn’t load your profile. Pull down to try again.")
-                }
+                _loadState.update { it.copy(errorMessage = PROFILE_LOAD_ERROR) }
             } finally {
                 if (profileRefreshJob === currentJob) {
                     profileRefreshJob = null
@@ -105,9 +106,7 @@ class ProfileViewModel(
             try {
                 postRepository.refreshProfilePosts()
             } catch (_: DataAccessException) {
-                _loadState.update {
-                    it.copy(errorMessage = "We couldn’t load your posts. Pull down to try again.")
-                }
+                _loadState.update { it.copy(errorMessage = PROFILE_LOAD_ERROR) }
             } finally {
                 if (postsRefreshJob === currentJob) {
                     postsRefreshJob = null

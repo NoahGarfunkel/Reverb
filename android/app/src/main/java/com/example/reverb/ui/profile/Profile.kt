@@ -27,8 +27,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -47,7 +45,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.example.reverb.data.model.Post
 import com.example.reverb.data.model.Profile
-import com.example.reverb.ui.navigation.signedin.NavigationLayout
+import com.example.reverb.ui.navigation.signedin.NavigationScaffold
 import com.example.reverb.ui.navigation.signedin.Profile as ProfileDestination
 import com.example.reverb.ui.preview.previewPosts
 import com.example.reverb.ui.theme.ContentMaxWidth
@@ -57,16 +55,23 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 @Composable
 fun ProfileRoute(
     onSignOut: () -> Unit,
-    onOpenEdit: () -> Unit
+    onOpenEdit: () -> Unit,
+    onShowMessage: (String) -> Unit
 ) {
     val viewModel: ProfileViewModel = metroViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { message ->
+            onShowMessage(message)
+            viewModel.clearError()
+        }
+    }
 
     ProfileScreen(
         uiState = uiState,
         onRefresh = viewModel::loadProfile,
         onOpenEdit = onOpenEdit,
-        onErrorSnackbarFinished = viewModel::clearError,
         onSignOut = onSignOut
     )
 }
@@ -76,26 +81,11 @@ private fun ProfileScreen(
     uiState: ProfileUiState,
     onRefresh: () -> Unit,
     onOpenEdit: () -> Unit,
-    onErrorSnackbarFinished: () -> Unit,
     onSignOut: () -> Unit
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
     val profile = uiState.profile
 
-    LaunchedEffect(uiState.errorMessage) {
-        val message = uiState.errorMessage
-        if (message != null) {
-            snackbarHostState.showSnackbar(
-                message = message,
-                withDismissAction = true,
-                duration = SnackbarDuration.Long
-            )
-            onErrorSnackbarFinished()
-        }
-    }
-
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             ProfileOverflowMenu(onSignOut = onSignOut)
         }
@@ -205,7 +195,8 @@ private fun ProfilePost(post: Post) {
 @Composable
 private fun ProfileScreenPreview() {
     ReverbTheme {
-        NavigationLayout(
+        val snackbarHostState = remember { SnackbarHostState() }
+        NavigationScaffold(
             entries = listOf(NavEntry<NavKey>(ProfileDestination) {
                 ProfileScreen(
                     uiState = ProfileUiState(
@@ -219,16 +210,15 @@ private fun ProfileScreenPreview() {
                     ),
                     onRefresh = {},
                     onOpenEdit = {},
-                    onErrorSnackbarFinished = {},
                     onSignOut = {}
                 )
             }),
             selectedDestination = ProfileDestination,
             showBottomBar = true,
+            snackbarHostState = snackbarHostState,
             onFeedClick = {},
             onProfileClick = {},
-            onBack = {},
-            snackbarHost = {}
+            onBack = {}
         )
     }
 }
@@ -243,7 +233,6 @@ private fun ProfileScreenEmptyPreview() {
             ),
             onRefresh = {},
             onOpenEdit = {},
-            onErrorSnackbarFinished = {},
             onSignOut = {}
         )
     }
@@ -257,7 +246,6 @@ private fun ProfileScreenLoadingPreview() {
             uiState = ProfileUiState(isProfileLoading = true),
             onRefresh = {},
             onOpenEdit = {},
-            onErrorSnackbarFinished = {},
             onSignOut = {}
         )
     }
@@ -272,7 +260,6 @@ private fun ProfileScreenLoadErrorPreview() {
                 uiState = ProfileUiState(),
                 onRefresh = {},
                 onOpenEdit = {},
-                onErrorSnackbarFinished = {},
                 onSignOut = {}
             )
             // Render directly so the preview does not depend on transient snackbar timing.
